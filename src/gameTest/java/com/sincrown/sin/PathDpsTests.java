@@ -260,6 +260,17 @@ public final class PathDpsTests {
         run(t,karma,boss,ultimate,wave,pressure,false);
     }
     private static void run(GameTestHelper t,int karma,boolean boss,boolean ultimate,boolean wave,int pressure,boolean pack) {
+        run(t,karma,boss,ultimate,wave,pressure,pack,false);
+    }
+    @GameTest(template=EMPTY,batch="suitBoss",timeoutTicks=270)
+    public static void suitBoss(GameTestHelper t) { run(t,3300,true,false,false,0,false,true); }
+    @GameTest(template=EMPTY,batch="suitPack",timeoutTicks=270)
+    public static void suitPack(GameTestHelper t) { run(t,3300,false,false,false,0,true,true); }
+    @GameTest(template=EMPTY,batch="suitTank8",timeoutTicks=270)
+    public static void suitTank8(GameTestHelper t) { run(t,3300,true,false,false,8,false,true); }
+    @GameTest(template=EMPTY,batch="suitTank12",timeoutTicks=270)
+    public static void suitTank12(GameTestHelper t) { run(t,3300,true,false,false,12,false,true); }
+    private static void run(GameTestHelper t,int karma,boolean boss,boolean ultimate,boolean wave,int pressure,boolean pack,boolean armor) {
         var server=t.getLevel().getServer();
         var saved=SinWorldData.get(server);
         var world=new SinWorldData();
@@ -277,7 +288,18 @@ public final class PathDpsTests {
                 fighters.add(p);
                 p.setup(t,karma);
                 if (pack) for(int i=0;i<3;i++) p.pack.add(p.spawnAt(p.flank(i)));
-                if (pressure>0) p.getAttribute(Attributes.ARMOR).setBaseValue(15);
+                if (armor) {
+                    // FakePlayer.step does not run vanilla equipment detection: apply the armor slots explicitly.
+                    for (var piece : com.sincrown.armor.PathArmor.pieces()) {
+                        var item = piece.get();
+                        if (item.path != sin) continue;
+                        var stack = item.getDefaultInstance();
+                        p.setItemSlot(item.getEquipmentSlot(),stack);
+                        stack.forEachModifier(item.getEquipmentSlot(), (attribute, modifier) ->
+                                p.getAttribute(attribute).addOrUpdateTransientModifier(modifier));
+                    }
+                    t.assertTrue(p.getArmorValue()==15,"unexpected armor for "+sin);
+                } else if (pressure>0) p.getAttribute(Attributes.ARMOR).setBaseValue(15);
                 if (ultimate) p.ultimate(t);
             }
         } catch(RuntimeException | Error ex) { cleanup.run(); throw ex; }
@@ -289,7 +311,7 @@ public final class PathDpsTests {
                     if (tick==240 && pressure>0) {
                         for (var p:fighters) {
                             int lived = p.survived==0 ? 240 : p.survived;
-                            com.mojang.logging.LogUtils.getLogger().info("PATH_TANK {} {} {} {} {} {} {}",karma,pressure,p.sin,
+                            com.mojang.logging.LogUtils.getLogger().info((armor ? "SUIT" : "PATH")+"_TANK {} {} {} {} {} {} {}",karma,pressure,p.sin,
                                     lived,Math.round(p.getHealth()*10)/10.,Math.round(p.shield()*10)/10.,Math.round(p.total/12*10)/10.);
                             t.assertTrue(lived>=12 && p.total>0,"no duel "+p.sin);
                             if (pressure<=5 || karma>=1100 && pressure<=8)
@@ -298,7 +320,7 @@ public final class PathDpsTests {
                         cleanup.run();
                         t.succeed();
                     } else if(tick==240) {
-                        for(var p:fighters) com.mojang.logging.LogUtils.getLogger().info("PATH_DPS {} {} {} {} {} kills={}",
+                        for(var p:fighters) com.mojang.logging.LogUtils.getLogger().info((armor ? "SUIT" : "PATH")+"_DPS {} {} {} {} {} kills={}",
                                 ultimate?"ultimate":karma,boss?"boss":wave?"wave":pack?"pack":"mob",p.sin,Math.round(p.total/12*100)/100.,Arrays.toString(p.casts),p.kills);
                         var stats = fighters.stream().mapToDouble(p -> p.total/12).summaryStatistics();
                         for (var p : fighters) {

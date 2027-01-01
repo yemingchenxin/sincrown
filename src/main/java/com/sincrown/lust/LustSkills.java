@@ -66,14 +66,15 @@ public final class LustSkills {
         for (var target : targets) {
             if (!s.canMark(target)) continue;
             var mark = s.mark(target);
-            dealt += LustTransferDamage.hit(p, target, base, false, true);
+            dealt += LustTransferDamage.direct(p, target, base, false, true);
             float pain = pools.getOrDefault(target, 0f);
             if (mark == null || !target.isAlive() || pain <= 0) continue;
             float burst = pain * 1.40f * power;
-            float loss = LustTransferDamage.hit(p, target, burst, true, true);
+            float loss = LustTransferDamage.direct(p, target, burst, true, true);
             // Lethal hits synchronously transfer the remaining pain in the death handler.
             if (target.isAlive()) mark.drainAmount(pain);
             if (loss <= 0) continue;
+            if (LustState.hostile(target)) com.sincrown.armor.ArmorEffects.bloom(p);
             if (pain >= 15 && LustState.hostile(target)) s.detonated();
             dealt += loss;
             bursts.put(target, burst);
@@ -148,7 +149,7 @@ public final class LustSkills {
         for (var mark : marks) {
             var target = mark.target();
             s.mark(target);
-            float loss = LustTransferDamage.hit(p, target, share, false, false);
+            float loss = LustTransferDamage.direct(p, target, share, false, false);
             if (target.isAlive() && loss > 0) mark.add(loss);
             if (loss > 0) SinResonanceManager.skill(p, target, SinType.LUST);
             LustSkillFx.burst(p, target);
@@ -173,7 +174,8 @@ public final class LustSkills {
             hit = true;
             LustMovement.pull(p, target);
             float pain = mark.drain(.3f);
-            if (pain > 0) LustTransferDamage.hit(p, target, pain * s.activeScale(), true, false);
+            if (pain > 0 && LustTransferDamage.direct(p, target, pain * s.activeScale(), true, false) > 0 && LustState.hostile(target))
+                com.sincrown.armor.ArmorEffects.bloom(p);
             LustSkillFx.burst(p, target);
         }
         if (hit) {

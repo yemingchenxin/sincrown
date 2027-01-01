@@ -138,6 +138,9 @@ public final class WrathTests {
         try (var p = player(t,1,2)) {
             p.hit(enemy, 200);
             t.assertTrue(!enemy.isAlive() && p.path().karma() == 1100, "ordinary kill paid karma");
+            var patch = yesman.epicfight.world.capabilities.EpicFightCapabilities.getServerPlayerPatch(p);
+            patch.toEpicFightMode(false);
+            var idle = patch.getEntityState();
             var d = p.damageSources();
             for (var source : java.util.List.of(d.fall(), d.cactus(), d.onFire(), d.lava(), d.drown(),
                     d.starve(), d.sweetBerryBush(), d.magic(), d.mobAttack(animal), d.playerAttack(p))) {
@@ -146,7 +149,11 @@ public final class WrathTests {
                 t.assertTrue(p.path().karma() == 1100, "non-combat damage: "+source);
             }
             p.setHealth(20);
-            t.assertTrue(SinEngine.cast(p, 1) && p.getHealth() == 17 && p.path().karma() == 1100, "burn paid karma");
+            // The preceding hits leave the player stunned in this same tick.
+            t.assertTrue(!SinEngine.cast(p, 1) && p.getHealth() == 20, "burn bypassed hit stun");
+            patch.updateEntityState(idle);
+            t.assertTrue(SinEngine.cast(p, 1), "rejected cast spent cooldown");
+            t.assertTrue(p.getHealth() == 17 && p.path().karma() == 1100, "burn: " + p.getHealth() + ", karma " + p.path().karma());
         } finally { enemy.discard(); animal.discard(); }
         t.succeed();
     }
@@ -750,6 +757,7 @@ public final class WrathTests {
             near(t,s.brands.get(mob).count(now(p)),5,"relic cap");
             near(t,s.brands.get(mob).count(now(p)+160),0,"expiry");
             var arrow = EntityType.ARROW.create(t.getLevel());
+            arrow.setOwner(p);
             mob.hurt(p.damageSources().arrow(arrow, p), 10);
             double arrowDamage = 10 * (1 + .95 * .15 * 1.4);
             near(t,mob.getMaxHealth()-mob.getHealth(),arrowDamage * (1-(13-arrowDamage/2)/25),"projectile against effective 13 armor");

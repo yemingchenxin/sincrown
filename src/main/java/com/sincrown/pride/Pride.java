@@ -152,7 +152,8 @@ public final class Pride {
     private static void incoming(LivingIncomingDamageEvent event) {
         var e = event.getEntity();
         if (!(e.level() instanceof ServerLevel level)) return;
-        if (e.hasData(CONTACT) && e.getData(CONTACT).exposed > level.getGameTime()) event.setAmount(event.getAmount()*1.15f);
+        if (!(event.getSource() instanceof com.sincrown.armor.ArmorEffects.Extra)
+                && e.hasData(CONTACT) && e.getData(CONTACT).exposed > level.getGameTime()) event.setAmount(event.getAmount()*1.15f);
         if (!(e instanceof ServerPlayer p) || !awake(p)) return;
         event.addReductionModifier(Reduction.ARMOR, (container, amount) -> 0);
         event.addReductionModifier(Reduction.MOB_EFFECTS, (container, amount) -> 0);
@@ -226,12 +227,13 @@ public final class Pride {
         // Replace missing mark triggers while the throne is active, without multiplying a full mark loadout.
         return of(p).throne > now(p) && SinResonanceManager.worn(p).isEmpty() ? damage * 1.65f : damage;
     }
-    private static void strike(ServerPlayer p, LivingEntity target, float multiplier, boolean basic) {
+    private static void strike(ServerPlayer p, LivingEntity target, float multiplier, DamageSource attack) {
+        boolean basic = attack != null;
         var s = of(p);
         long time = now(p);
         float bonus = s.overflow;
         s.overflow = 0;
-        if (!basic || time >= s.nextAttack && p.getAttackStrengthScale(.5f) >= .9f) {
+        if (!basic || time >= s.nextAttack && com.sincrown.sin.EpicCombat.chargedAttack(p, attack)) {
             if (basic) {
                 s.nextAttack = time + (PrideItems.blade(p) ? 8 : 10);
                 if (SinTargets.rewards(p,target)) {
@@ -255,7 +257,8 @@ public final class Pride {
         var e = event.getEntity();
         touch(p,e);
         if (SinTargets.isBoss(e) && SinTargets.eligible(p,e)) e.getData(CONTACT).contributors.add(p.getUUID());
-        if (awake(p) && event.getSource().is(DamageTypes.PLAYER_ATTACK) && SinTargets.canTarget(p,e)) strike(p,e,1,true);
+        if (awake(p) && SinTargets.canTarget(p,e) && event.getSource().is(DamageTypes.PLAYER_ATTACK))
+            strike(p,e,1,event.getSource());
     }
     static List<LivingEntity> line(ServerPlayer p, double length) {
         Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(length));
@@ -274,7 +277,7 @@ public final class Pride {
                 if (!worn.isEmpty()) force(p,e,List.of(worn.get(p.getRandom().nextInt(worn.size()))));
                 bonus = false;
             }
-            if (awake(p) && e.isAlive()) strike(p,e,verdict ? 2.2f : 1.3f,false);
+            if (awake(p) && e.isAlive()) strike(p,e,verdict ? 2.2f : 1.3f,null);
             if (expose && e.isAlive()) { touch(p,e); e.getData(CONTACT).exposed = now(p)+60; }
         }
         var eye = p.getEyePosition();

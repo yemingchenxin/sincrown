@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "# #",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "sincrown:slumber_crystal"
+    }
+  },
+  "result": {
+    "id": "sincrown:sloth_chestplate"
+  }
+}

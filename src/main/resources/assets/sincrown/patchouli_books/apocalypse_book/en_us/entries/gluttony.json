@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:crafting",
-      "text": "Bind bone and honeycomb with an amethyst shard.",
+      "text": "Combine bone and an amethyst shard with honeycomb or a $(l:sincrown:banquet_gate)honey block made from flowers$().",
       "recipe": "sincrown:amber_marrow"
     },
     {

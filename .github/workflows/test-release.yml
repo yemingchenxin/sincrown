@@ -36,7 +36,7 @@ jobs:
           sha=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq ".assets[] | select(.name == \"$jar\") | .digest")
           echo "${sha#sha256:}  build/stable/$jar" | sha256sum -c -
           echo "VERSION=$version" >> "$GITHUB_ENV"
-      - name: Verify and package the four mods
+      - name: Verify and package the seven mods
         run: ./gradlew testRelease -PpublishedJar="build/stable/sincrown-$VERSION.jar"
       - name: Publish a separate prerelease
         env:
@@ -48,7 +48,7 @@ jobs:
           cmp "build/stable/sincrown-$VERSION.jar" "build/check-test/mods/sincrown-$VERSION.jar"
           neo=$(sed -n 's/^neo_version=//p' gradle.properties)
           cat > build/notes.md <<EOF
-          **联机测试包**：与 v$VERSION 正式版相同的 SinCrown JAR，已附带 Curios API、GeckoLib 和 Patchouli。
+          **联机测试包**：与 v$VERSION 正式版相同的 SinCrown JAR，已附带 Epic Fight、Curios API、GeckoLib、Patchouli、Photon 2 和 LDLib2。
 
           先安装 Java 21、Minecraft 1.21.1 和 NeoForge $neo。备份存档并移除旧版，解压附件，将 mods 文件夹合并到实例根目录。服务端与客户端安装同一份，勿重复安装正式版。
 

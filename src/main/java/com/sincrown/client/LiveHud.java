@@ -91,7 +91,8 @@ final class LiveHud {
         }
         stats.putAll(msg.values());
         if (activated || recent && surge) chime();
-        if (!changed) return;
+        // The side panel already shows small stat fluctuations. Keep the combat sightline clear.
+        if (!changed || fighting(Minecraft.getInstance())) return;
         if ("trinity".equals(skill) && now() - castAt < 40) return;
         var line = (recent ? effect(skill) : text("stats")).copy();
         int shown = 0;
@@ -116,6 +117,11 @@ final class LiveHud {
     }
 
     static int bossBottom;
+    private static boolean fighting(Minecraft mc) {
+        var patch = yesman.epicfight.world.capabilities.EpicFightCapabilities.getLocalPlayerPatch(mc.player);
+        return patch != null && patch.isEpicFightMode();
+    }
+
     static void render(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
         int w = g.guiWidth(), h = g.guiHeight();
         ProcOverlay.draw(g, mc, delta.getGameTimeDeltaPartialTick(false));
@@ -125,6 +131,11 @@ final class LiveHud {
                 && (value(COMBAT) > 0 || STATES.stream().anyMatch(f -> value(f) > 0)))) panel(g, mc, w, h);
         if (SinCrownConfig.HUD_BANNERS.get()) {
             int top = bossBars ? Math.max(48, bossBottom) : HudStyle.packed() ? 54 : 8;
+            if (fighting(mc)) {
+                if (bursting() && top + 17 * HudStyle.scale() < h / 3 && w > 360 * HudStyle.scale())
+                    banner(g, mc, toast, w, top);
+                return;
+            }
             boolean compact = h/2 + 25 + 17 * HudStyle.scale() > h - ProcOverlay.reservedHeight(w);
             if (bursting() && !(bossBars && compact))
                 banner(g, mc, toast, w, compact ? Math.max(top, h/2 - (int)(64 * HudStyle.scale())) : h/2+25);
@@ -133,7 +144,7 @@ final class LiveHud {
 
     private static void banner(GuiGraphics g, Minecraft mc, Component line, int w, int y) {
         float scale = HudStyle.scale();
-        int available = Math.max(40, (int)(w / scale) - 260);
+        int available = Math.max(40, (int)(w / scale) - 320);
         int size = Math.min(available, mc.font.width(line) + 26);
         g.pose().pushPose();
         g.pose().translate(w / 2f, y, 0);

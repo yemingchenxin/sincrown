@@ -28,7 +28,7 @@ public final class WeaponTrails {
     public static void sample(LivingEntity entity,ItemStack stack,ItemDisplayContext view,boolean left,
                               PoseStack pose,MultiBufferSource buffers) {
         if(!(entity instanceof AbstractClientPlayer player) || stack.isEmpty() || !SinCrownConfig.VFX_TRAILS.get()
-                || SinCrownConfig.VFX_QUALITY.get()==0 || player.isInvisible()) return;
+                || SinCrownConfig.VFX_QUALITY.get()==0 || player.isInvisible() || ShaderCompat.shadowPass()) return;
         var mc=Minecraft.getInstance();
         if(mc.level!=entity.level() || mc.player==null || mc.player.distanceToSqr(player)>24*24) return;
         var id=BuiltInRegistries.ITEM.getKey(stack.getItem());

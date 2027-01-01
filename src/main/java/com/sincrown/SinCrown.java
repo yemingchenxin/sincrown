@@ -47,6 +47,7 @@ public final class SinCrown {
         SinResonanceManager.register();
         AltarRitual.registerVisit();
         EnvyCombat.register();
+        com.sincrown.armor.PathArmor.register(modBus);
         EnvyItems.register(modBus);
         GreedItems.register(modBus);
         GreedVaultMenu.MENUS.register(modBus);
@@ -78,6 +79,7 @@ public final class SinCrown {
         SunkenTreasury.register(modBus);
         com.sincrown.sloth.SlothCombat.register();
         com.sincrown.sin.CombatHud.register();
+        com.sincrown.sin.EpicCombat.register();
         com.sincrown.sin.CrownEffects.register();
         com.sincrown.sin.Guidance.register();
         SinData.TYPES.register(modBus);
@@ -85,11 +87,14 @@ public final class SinCrown {
         ModSounds.SOUNDS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         modBus.addListener(SinNetwork::register);
+        modBus.addListener(com.sincrown.sin.SinCombos::register);
         var game = NeoForge.EVENT_BUS;
         game.addListener(SinCommands::register);
+        game.addListener(com.sincrown.data.SaveBackup::beforeStart);
         game.addListener((AddReloadListenerEvent event) -> event.addListener(new SkillTrees()));
         game.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) {
+                com.sincrown.data.SinWorldData.get(player.server).restoreWinners(player.getUUID(), player.getData(SinData.PLAYER));
                 GuideBook.issue(player);
                 com.sincrown.sin.SinEngine.update(player, data -> data);
                 sync(event);

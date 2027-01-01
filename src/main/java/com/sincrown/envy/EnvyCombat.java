@@ -127,6 +127,8 @@ public final class EnvyCombat {
     }
 
     private static LivingEntity aim(ServerPlayer p, double reach) {
+        var focus = com.sincrown.sin.EpicCombat.focus(p, reach);
+        if (focus != null) return focus;
         var start = p.getEyePosition();
         var end = p.pick(reach, 1, false).getLocation();
         var hit = ProjectileUtil.getEntityHitResult(p, start, end,

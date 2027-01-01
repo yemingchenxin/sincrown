@@ -1,0 +1,116 @@
+{
+  "name": "Armor of the Seven Paths",
+  "category": "sincrown:origin",
+  "icon": "sincrown:envy_chestplate",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Craft a suit with 24 matching realm materials. Use the same material for anvil repairs.$(br2)Mix two pairs freely. Four pieces require a matching main path. Swapping gear never resets cooldowns."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:envy_chestplate",
+      "text": "2 pcs · Repeat hits trace the foe for 1s.$(br2)4 pcs (Envy) · After theft: +8% vs that foe for 4s (7/s max)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:envy_helmet",
+      "recipe2": "sincrown:envy_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:envy_leggings",
+      "recipe2": "sincrown:envy_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:wrath_chestplate",
+      "text": "2 pcs · Hit: +15% knockback resist for 3s (8s CD).$(br2)4 pcs (Wrath) · Burn blood or shed an ember: +4% for 4s (4/s max)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:wrath_helmet",
+      "recipe2": "sincrown:wrath_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:wrath_leggings",
+      "recipe2": "sincrown:wrath_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:greed_chestplate",
+      "text": "2 pcs · Attract available drops within 5 blocks.$(br2)4 pcs (Greed) · Charged melee ricochets to 3 foes for 25% (6 max, 3s CD)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:greed_helmet",
+      "recipe2": "sincrown:greed_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:greed_leggings",
+      "recipe2": "sincrown:greed_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:lust_chestplate",
+      "text": "2 pcs · Repeat charged melee: +10% speed for 2s (8s CD).$(br2)4 pcs (Lust) · Marked: +6% (6/s max). Bursting pain grants an ally 2 shield."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:lust_helmet",
+      "recipe2": "sincrown:lust_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:lust_leggings",
+      "recipe2": "sincrown:lust_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:sloth_chestplate",
+      "text": "2 pcs · +8% movement while drawing or in stance.$(br2)4 pcs (Sloth) · Charging: block 2 damage and build inertia walking for 1s (12s CD)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:sloth_helmet",
+      "recipe2": "sincrown:sloth_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:sloth_leggings",
+      "recipe2": "sincrown:sloth_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:gluttony_chestplate",
+      "text": "2 pcs · Hit at half health or less: 2 shield for 4s (18s CD).$(br2)4 pcs (Gluttony) · Devour Bite heals 2; excess becomes Maw shield (6s CD)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:gluttony_helmet",
+      "recipe2": "sincrown:gluttony_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:gluttony_leggings",
+      "recipe2": "sincrown:gluttony_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:pride_chestplate",
+      "text": "2 pcs · Charged melee: +10% knockback resist for 3s.$(br2)4 pcs (Pride) · Charged melee hits 3 more foes for 30% (5–8 max, 2s CD)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:pride_helmet",
+      "recipe2": "sincrown:pride_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:pride_leggings",
+      "recipe2": "sincrown:pride_boots"
+    }
+  ]
+}

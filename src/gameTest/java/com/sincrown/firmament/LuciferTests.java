@@ -1,5 +1,6 @@
 package com.sincrown.firmament;
 
+import com.sincrown.test.BossFixture;
 import com.mojang.authlib.GameProfile;
 import com.sincrown.config.SinCrownConfig;
 import com.sincrown.data.PathProgress;
@@ -133,7 +134,8 @@ public final class LuciferTests {
         Arena(GameTestHelper t, int count, int tier) {
             this.t = t;
             level = t.getLevel();
-            altar = t.absolutePos(new BlockPos(1,24,1));
+            // Keep nearby GameTest players out of the boss participation radius.
+            altar = t.absolutePos(new BlockPos(1,110,1));
             area = new AABB(altar).inflate(32,10,32);
             existing = new HashSet<>(level.getEntitiesOfClass(Entity.class, area));
             original = SinWorldData.get(level.getServer());
@@ -180,7 +182,7 @@ public final class LuciferTests {
         float shadow(Raider player, float amount) {
             float before = boss.getHealth();
             boss.invulnerableTime = 0;
-            EnvyCombat.shadow(player, boss, amount);
+            EnvyCombat.shadow(player, boss, BossFixture.shadowInput(amount));
             return before-boss.getHealth();
         }
         void mirrors() {
@@ -282,9 +284,9 @@ public final class LuciferTests {
     public static void fourBySeven(GameTestHelper t) {
         int[] solo = {340,460,620,820,1050,1320,1620};
         for (int n=1; n<=4; n++) for (int tier=1; tier<=SinWorldData.MAX_TIER; tier++) try (var a = new Arena(t,n,tier)) {
-            double expected = solo[tier-1]*(1+.5*(n-1));
+            double expected = BossFixture.health(solo[tier-1]*(1+.5*(n-1)));
             t.assertTrue(near(a.boss.getMaxHealth(),expected) && near(a.boss.getHealth(),expected)
-                    && near(a.boss.getAttributeValue(Attributes.ATTACK_DAMAGE),(14+n)*new double[]{1,1.06,1.13,1.21,1.30,1.40,1.50}[tier-1]),
+                    && near(a.boss.getAttributeValue(Attributes.ATTACK_DAMAGE),BossFixture.attack((14+n)*new double[]{1,1.06,1.13,1.21,1.30,1.40,1.50}[tier-1])),
                     "party/tier "+n+"/"+tier+" hp "+a.boss.getHealth());
         }
         t.succeed();
@@ -500,10 +502,10 @@ public final class LuciferTests {
         try (var a = new Arena(t,2,1)) {
             var ally = a.party.getLast();
             a.tick(38);
-            a.shadow(a.p,51);
+            a.shadow(a.p,a.boss.getMaxHealth() * .1f);
             ally.creative = true;
             a.tick(1);
-            t.assertTrue(near(a.boss.getMaxHealth(),340) && near(a.boss.getHealth(),306), "party fraction");
+            t.assertTrue(near(a.boss.getMaxHealth(),BossFixture.health(340)) && near(a.boss.getHealth(),BossFixture.health(340)*.9), "party fraction");
             a.tick(1); a.expect(MIRRORS,120);
             a.p.spectator = true;
             float hp = a.boss.getHealth();
@@ -613,7 +615,7 @@ public final class LuciferTests {
             a.shadow(other,8);
             b.setInvulnerable(false);
             mirror.setInvulnerable(true);
-            EnvyCombat.shadow(other,mirror,8);
+            EnvyCombat.shadow(other,mirror,BossFixture.shadowInput(8));
             mirror.setInvulnerable(false);
             t.assertTrue(a.contribution(other)==0 && a.links().size()==2, "immune hit counted");
             a.shadow(a.p,5000);
@@ -648,7 +650,7 @@ public final class LuciferTests {
             a.mirrors();
             var mirror = a.links().getFirst();
             mirror.setAbsorptionAmount(8);
-            EnvyCombat.shadow(gone,mirror,4);
+            EnvyCombat.shadow(gone,mirror,BossFixture.shadowInput(4));
             t.assertTrue(near(mirror.getAbsorptionAmount(),4) && near(mirror.getHealth(),mirror.getMaxHealth())
                     && near(a.contribution(gone),4), "shield-only mirror hit");
             a.shadow(a.p,5000); a.tick(1); a.expect(CORES,120);

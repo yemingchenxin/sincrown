@@ -28,6 +28,13 @@ ordering="NONE"
 side="BOTH"
 
 [[dependencies.sincrown]]
+modId="epicfight"
+type="required"
+versionRange="[21.18.0,21.19)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.sincrown]]
 modId="curios"
 type="required"
 versionRange="[9.6.1+1.21.1,10)"
@@ -47,3 +54,17 @@ type="required"
 versionRange="[1.21.1-93-NEOFORGE,1.21.2)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.sincrown]]
+modId="ldlib2"
+type="required"
+versionRange="[2.2.53,3)"
+ordering="AFTER"
+side="CLIENT"
+
+[[dependencies.sincrown]]
+modId="photon"
+type="required"
+versionRange="[2.2.15,3)"
+ordering="AFTER"
+side="CLIENT"

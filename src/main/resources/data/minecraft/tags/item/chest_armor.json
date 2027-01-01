@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "sincrown:envy_chestplate",
+    "sincrown:wrath_chestplate",
+    "sincrown:greed_chestplate",
+    "sincrown:lust_chestplate",
+    "sincrown:sloth_chestplate",
+    "sincrown:gluttony_chestplate",
+    "sincrown:pride_chestplate"
+  ]
+}

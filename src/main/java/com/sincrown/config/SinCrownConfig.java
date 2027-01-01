@@ -89,6 +89,12 @@ public final class SinCrownConfig {
     public static final ModConfigSpec.DoubleValue VFX_AURA = CLIENT_BUILDER
             .comment("Local skill halos and light shafts. Set to zero to disable.")
             .defineInRange("vfxAuraIntensity", 1.0, 0, 1);
+    public static final ModConfigSpec.BooleanValue VFX_LIGHTS = CLIENT_BUILDER
+            .comment("Photon combat lights at quality 2+. Disabled automatically under active Iris packs.")
+            .define("vfxDynamicLights", true);
+    public static final ModConfigSpec.DoubleValue VFX_VOLUME = CLIENT_BUILDER
+            .comment("Combat light scattering and local mist at quality 3+. Zero disables both.")
+            .defineInRange("vfxVolumetricIntensity", 1.0, 0, 1);
     public static final ModConfigSpec.BooleanValue VFX_LENS = CLIENT_BUILDER.define("vfxRefraction", true);
     public static final ModConfigSpec.BooleanValue VFX_TRAILS = CLIENT_BUILDER.define("vfxWeaponTrails", true);
     public static final ModConfigSpec.IntValue VFX_QUALITY = CLIENT_BUILDER

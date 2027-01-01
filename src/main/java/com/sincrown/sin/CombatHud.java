@@ -33,6 +33,8 @@ public final class CombatHud {
             () -> AttachmentType.builder(CombatHud::new).build());
     private PlayerStatsHudPayload last;
     private long active, pair, trinity;
+    private String lastSkill;
+    private long lastSkillTick;
     private boolean dirty;
 
     public static void register() {
@@ -181,7 +183,18 @@ public final class CombatHud {
         v.put(TRINITY, seconds(s.trinity, now));
         return new PlayerStatsHudPayload(true, v);
     }
+    static boolean justCast(ServerPlayer p, int slot) {
+        var binding = p.getData(SinData.PLAYER).binding(slot);
+        var state = p.getData(STATE);
+        return binding != null && binding.id().equals(state.lastSkill)
+                && p.level().getGameTime() - state.lastSkillTick <= 4;
+    }
+
     public static void cast(ServerPlayer p, String effect) {
+        SinCombos.playSkill(p, effect);
+        var state = p.getData(STATE);
+        state.lastSkill = effect;
+        state.lastSkillTick = p.level().getGameTime();
         var path = p.getData(SinData.PLAYER).main().orElse(SinType.ENVY);
         int tint = switch (effect) {
             case "blood_cleave", "fissure_leap", "crimson_roar", "landing", "cataclysm_incarnate" -> 0xFF423D;

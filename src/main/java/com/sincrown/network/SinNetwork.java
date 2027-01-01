@@ -92,12 +92,8 @@ public final class SinNetwork {
                 (msg, ctx) -> SlothInput.press((ServerPlayer) ctx.player(), msg.slot(), msg.sequence()));
         registrar.playToServer(SkillReleaseC2SPayload.TYPE, SkillReleaseC2SPayload.CODEC,
                 (msg, ctx) -> SlothInput.release((ServerPlayer) ctx.player(), msg.slot(), msg.sequence(), msg.cancel()));
-        registrar.playToServer(CastSkillC2SPayload.TYPE, CastSkillC2SPayload.CODEC, (msg, ctx) -> {
-            var player = (ServerPlayer) ctx.player();
-            var binding = player.getData(SinData.PLAYER).binding(msg.slot());
-            if (binding != null && binding.source() == SinType.SLOTH) return;
-            SinEngine.castWithFeedback(player, msg.slot());
-        });
+        registrar.playToServer(CastSkillC2SPayload.TYPE, CastSkillC2SPayload.CODEC,
+                (msg, ctx) -> com.sincrown.sin.EpicCombat.request((ServerPlayer) ctx.player(), msg.slot()));
     }
 
     public static void player(ServerPlayer player) {

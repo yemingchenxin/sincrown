@@ -1,0 +1,116 @@
+{
+  "name": "七途径盔甲",
+  "category": "sincrown:origin",
+  "icon": "sincrown:envy_chestplate",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "每套用 24 件同种罪域材料锻造，铁砧修理也用同种材料。$(br2)两件效果可混搭，四件效果还需主修对应途径。更换装备不会重置冷却。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:envy_chestplate",
+      "text": "2 件 · 连续命中同一敌人时描边 1 秒。$(br2)4 件（主修嫉妒）· 窃盾或取得精粹后 4 秒，对该目标追伤 8%，每秒至多 7 点。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:envy_helmet",
+      "recipe2": "sincrown:envy_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:envy_leggings",
+      "recipe2": "sincrown:envy_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:wrath_chestplate",
+      "text": "2 件 · 受击后 3 秒击退抗性 +15%，冷却 8 秒。$(br2)4 件（主修暴怒）· 燃血或震出余烬后 4 秒追伤 4%，每秒至多 4 点。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:wrath_helmet",
+      "recipe2": "sincrown:wrath_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:wrath_leggings",
+      "recipe2": "sincrown:wrath_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:greed_chestplate",
+      "text": "2 件 · 吸引 5 格内可拾取的掉落物。$(br2)4 件（主修贪婪）· 满蓄普攻弹射至多 3 个次目标，各 25% 实伤，上限 6，冷却 3 秒。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:greed_helmet",
+      "recipe2": "sincrown:greed_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:greed_leggings",
+      "recipe2": "sincrown:greed_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:lust_chestplate",
+      "text": "2 件 · 连续满蓄命中同一敌人，移速 +10%，持续 2 秒，冷却 8 秒。$(br2)4 件（主修色欲）· 对标记者追伤 6%（每秒至多 6 点），引爆痴痛为队友补 2 点盾。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:lust_helmet",
+      "recipe2": "sincrown:lust_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:lust_leggings",
+      "recipe2": "sincrown:lust_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:sloth_chestplate",
+      "text": "2 件 · 拉弓或进入蓄力架势时移速 +8%。$(br2)4 件（主修懒惰）· 蓄力受击抵消 2 点，随后 1 秒步行如静立积怠势，冷却 12 秒。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:sloth_helmet",
+      "recipe2": "sincrown:sloth_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:sloth_leggings",
+      "recipe2": "sincrown:sloth_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:gluttony_chestplate",
+      "text": "2 件 · 半血以下受击获得 2 点盾，持续 4 秒，冷却 18 秒。$(br2)4 件（主修暴食）· 猛噬命中回复 2 点生命，溢出转为暴食盾，冷却 6 秒。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:gluttony_helmet",
+      "recipe2": "sincrown:gluttony_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:gluttony_leggings",
+      "recipe2": "sincrown:gluttony_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sincrown:pride_chestplate",
+      "text": "2 件 · 满蓄普攻获得 10% 击退抗性，持续 3 秒。$(br2)4 件（主修傲慢）· 满蓄普攻向 3 个次目标发射王印，各 30% 实伤，上限随通关 5～8，冷却 2 秒。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:pride_helmet",
+      "recipe2": "sincrown:pride_chestplate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sincrown:pride_leggings",
+      "recipe2": "sincrown:pride_boots"
+    }
+  ]
+}

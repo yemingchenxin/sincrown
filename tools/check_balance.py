@@ -9,7 +9,8 @@ paths = 'GLUTTONY SLOTH GREED LUST ENVY WRATH PRIDE'.split()
 raw = Path(sys.argv[1] if len(sys.argv)>1 else 'build/gameTestServer/logs/latest.log').read_bytes()
 text = raw.decode('utf-16' if raw.startswith(b'\xff\xfe') else 'utf-8', errors='replace')
 rows = {}
-for metric, path, value in re.findall(r'PATH_(?:DPS|TANK) 3300 (boss|pack|8|12) (\w+) (\S+)', text):
+prefix = 'SUIT' if '--armor' in sys.argv[2:] else 'PATH'
+for metric, path, value in re.findall(prefix + r'_(?:DPS|TANK) 3300 (boss|pack|8|12) (\w+) (\S+)', text):
     if (metric, path) in rows:
         sys.exit('Duplicate sample; provide a single run')
     number = float(value)

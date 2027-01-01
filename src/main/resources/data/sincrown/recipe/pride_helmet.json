@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "###",
+    "# #"
+  ],
+  "key": {
+    "#": {
+      "item": "sincrown:marble_shard"
+    }
+  },
+  "result": {
+    "id": "sincrown:pride_helmet"
+  }
+}

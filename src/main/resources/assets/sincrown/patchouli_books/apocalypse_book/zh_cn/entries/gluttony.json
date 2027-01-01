@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:crafting",
-      "text": "用骨头、蜜脾与紫水晶碎片合成髓核。",
+      "text": "用骨头、紫水晶碎片和蜜脾合成髓核。蜜脾可用蜂蜜块替代，$(l:sincrown:banquet_gate)糖和鲜花也能制蜜$()。",
       "recipe": "sincrown:amber_marrow"
     },
     {

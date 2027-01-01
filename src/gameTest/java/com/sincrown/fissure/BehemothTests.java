@@ -1,5 +1,6 @@
 package com.sincrown.fissure;
 
+import com.sincrown.test.BossFixture;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import static com.sincrown.fissure.BloodFurnaceBehemoth.Action.*;
@@ -66,7 +67,8 @@ public final class BehemothTests {
             world=SinWorldData.get(level.getServer());
             tier=world.tier();
             world.setTier(difficulty);
-            altar=t.absolutePos(new BlockPos(1,24,1));
+            // Keep nearby GameTest players out of the boss participation radius.
+            altar=t.absolutePos(new BlockPos(1,270,1));
             for (int i=0;i<count;i++) {
                 var player=new Raider(level,i);
                 player.setNoGravity(true);
@@ -99,7 +101,7 @@ public final class BehemothTests {
         float shadow(Raider who,float damage) {
             float hp=boss.getHealth();
             boss.invulnerableTime=0;
-            EnvyCombat.shadow(who,boss,damage);
+            EnvyCombat.shadow(who,boss,BossFixture.shadowInput(damage));
             return hp-boss.getHealth();
         }
         List<BloodLink> links() {
@@ -128,7 +130,7 @@ public final class BehemothTests {
         int[] solo = {780,870,980,1100,1230,1380,1540};
         for (int n=1;n<=4;n++) for (int tier=1;tier<=SinWorldData.MAX_TIER;tier++) try (var a=new Arena(t,n,tier)) {
             double hp=solo[tier-1]*(1+.55*(n-1));
-            t.assertTrue(near(a.boss.getMaxHealth(), Math.min(4096,hp)) && a.boss.getHealth()==a.boss.getMaxHealth(),
+            t.assertTrue(near(a.boss.getMaxHealth(), BossFixture.health(hp)) && a.boss.getHealth()==a.boss.getMaxHealth(),
                     "party/tier "+n+"/"+tier+" hp "+a.boss.getMaxHealth());
         }
         t.succeed();
@@ -137,7 +139,7 @@ public final class BehemothTests {
     @GameTest(template="bastion/mobs/empty",batch="moloch_altar")
     public static void commitOffering(GameTestHelper t) {
         var level=t.getLevel();
-        var pos=t.absolutePos(new BlockPos(1,24,1));
+        var pos=t.absolutePos(new BlockPos(1,270,1));
         var p=new Raider(level,0);
         p.setPos(pos.east(4).getBottomCenter());
         var main=new ItemStack(CinderFissure.SEAL.get(),2);

@@ -8,7 +8,7 @@ final class PathArt {
     private PathArt() {}
 
     // Two crossed folds keep a thread visible from above and from the player's eye.
-    private static void thread(Mesh m,Point a,Point b,double w,int c,double f) {
+    static void thread(Mesh m,Point a,Point b,double w,int c,double f) {
         int edge=rgba(ice(c),f), tail=rgba(c,.07*f);
         m.quad(a,b,b.add(w,0,0),a.add(w,0,0),edge,tail);
         m.quad(a,b,b.add(0,-w,0),a.add(0,-w,0),edge,tail);
@@ -18,7 +18,7 @@ final class PathArt {
         m.quad(a,mid,tip,tip,rgba(c,f*.23),rgba(ice(c),f));
         m.quad(mid,b,tip,tip,rgba(c,f*.73),rgba(c,f*.16));
     }
-    private static void loop(Mesh m,Point center,double r,double tilt,int c,double f,int n) {
+    static void loop(Mesh m,Point center,double r,double tilt,int c,double f,int n) {
         double width=min(.13,r*.14);
         Point last=center.add(r,0,0), inside=center.add(r-width,0,0);
         for(int i=1;i<=n;i++) {
@@ -29,6 +29,33 @@ final class PathArt {
             last=p; inside=next;
         }
     }
+    static void mirrorPulse(Mesh m,double length,double t,boolean back,int c,int q,double f) {
+        double scale=min(1,length/3), head=back?1-t:t;
+        Point target=new Point(0,0,length);
+        double r=scale*(back?1.1*(1-t):.24+.88*(1-pow(1-t,5)));
+        loop(m,target,r*.69,0,c,f,24);
+        for(int i=0;i<8;i++) {
+            double a=i*PI/4+(back?-3:1.6)*t;
+            Point base=target.add(r*.77*sin(a),r*.77*cos(a),0);
+            double dx=.21*r*cos(a), dy=-.21*r*sin(a);
+            facet(m,base.add(dx,dy,0),base.add(-dx,-dy,0),
+                    target.add(1.21*r*sin(a),1.21*r*cos(a),-.32*r),c,f);
+        }
+        Point core=new Point(0,.23*sin(PI*head),length*head);
+        Apotheosis.glow(m,core,.59*scale,c,f);
+        shard(m,core,.31*scale,t*PI,ice(c),f);
+        if(q<3) return;
+        // Sample the pulse's previous positions so the tail reverses with the cast.
+        for(int i=1;i<=q*3;i++) {
+            double lag=.025*i;
+            if(t<=lag) break;
+            double u=head+(back?lag:-lag), a=i*2.4+t*6;
+            double spread=scale*(back?.72:.42)*sin(PI*u);
+            Point p=new Point(spread*sin(a),.23*sin(PI*u)+spread*cos(a),length*u);
+            shard(m,p,scale*(.21-.38*lag),a,c,f*min(1,(t-lag)*12));
+        }
+    }
+
     static void draw(Mesh m,String id,double t,double e,int c,int q,double f) {
         int n=12+q*6;
         double lift=sin(PI*t), radius=.81+3.69*e;
@@ -59,10 +86,24 @@ final class PathArt {
             }
             case "pilfer_boon", "plunder_hand", "hoard_vortex" -> {
                 boolean mirror=id.equals("pilfer_boon"), storm=id.equals("hoard_vortex");
+                if(storm && q>=2) {
+                    for(int j=0;j<3;j++) {
+                        ribbon(m,n,c,f*.84,TAU*j/3+t*5,4.6,5.2*(1-t)+.21,
+                                .42*(1-t),.45+1.5*t+lift,2*lift,.91,-.74);
+                    }
+                    Point apex=new Point(0,.45+1.5*t+2*lift,0);
+                    Apotheosis.glow(m,apex,.94,c,f*lift);
+                    shard(m,apex,.62*lift,0,c,f);
+                }
                 int count=storm?6+q:4;
                 for(int i=0;i<count;i++) {
                     double a=TAU*i/count+t*5;
                     Point p=polar(a,(storm?5.2:2.55)*(1-t)+.21,.45+1.5*t+.26*sin(3*a));
+                    if(storm && q>=2) {
+                        double u=(i/3+t)/(double)((count+2)/3);
+                        a=TAU*(i%3)/3+t*5+4.6*u;
+                        p=polar(a,(5.2*(1-t)+.21)*(1-.91*u),.45+1.5*t+2*lift*u);
+                    }
                     if(mirror) {
                         shard(m,p,.5,a*.7,c,f);
                         thread(m,p,new Point(0,1.1,0),.08,0xb8fff0,f*.67);

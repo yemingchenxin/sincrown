@@ -13,16 +13,19 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 /** Settled hits use the normal hurt pipeline (including boss phases), never the weapon/proc path. */
 public final class LustTransferDamage extends SinResonanceManager.ReactionDamage {
     private final ServerPlayer caster;
+    private final boolean directSkill;
+    public boolean directSkill() { return directSkill; }
     private static final ResourceKey<DamageType> TRANSFER = key("transfer"), STING = key("sting"),
             STRIKE = key("strike"), PIERCE = key("pierce");
     private static ResourceKey<DamageType> key(String name) {
         return ResourceKey.create(Registries.DAMAGE_TYPE, SinCrown.id("lust_" + name));
     }
 
-    private LustTransferDamage(ServerPlayer p, LivingEntity target, ResourceKey<DamageType> key) {
+    private LustTransferDamage(ServerPlayer p, LivingEntity target, ResourceKey<DamageType> key, boolean direct) {
         // A friendly link is a cost, not a PvP attack. Keep attribution on mobs for boss contribution.
         super(p.registryAccess().holderOrThrow(key), key == STING || key == TRANSFER && target instanceof ServerPlayer ? null : p, true);
         caster = p;
+        directSkill = direct;
     }
 
     @Override public net.minecraft.network.chat.Component getLocalizedDeathMessage(LivingEntity victim) {
@@ -34,6 +37,9 @@ public final class LustTransferDamage extends SinResonanceManager.ReactionDamage
     public static float hit(ServerPlayer p, LivingEntity target, float amount, boolean pierce, boolean finaleEligible) {
         return apply(p, target, amount, pierce ? PIERCE : STRIKE, finaleEligible);
     }
+    static float direct(ServerPlayer p, LivingEntity target, float amount, boolean pierce, boolean finaleEligible) {
+        return apply(p, target, amount, pierce ? PIERCE : STRIKE, finaleEligible, true);
+    }
     static float transfer(ServerPlayer p, LivingEntity target, float amount) {
         return apply(p, target, amount, TRANSFER, false);
     }
@@ -42,8 +48,11 @@ public final class LustTransferDamage extends SinResonanceManager.ReactionDamage
     }
 
     private static float apply(ServerPlayer p, LivingEntity target, float amount, ResourceKey<DamageType> key, boolean finale) {
+        return apply(p,target,amount,key,finale,false);
+    }
+    private static float apply(ServerPlayer p, LivingEntity target, float amount, ResourceKey<DamageType> key, boolean finale, boolean direct) {
         if (!p.server.isSameThread() || !SinDamage.positive(amount) || !target.isAlive() || target.level() != p.level()) return 0;
-        var source = new LustTransferDamage(p, target, key);
+        var source = new LustTransferDamage(p, target, key, direct);
         if (key == STRIKE || key == PIERCE) {
             var s = LustState.of(p);
             var m = s.get(target);

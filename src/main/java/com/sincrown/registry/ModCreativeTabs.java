@@ -26,6 +26,7 @@ public final class ModCreativeTabs {
                 out.accept(ModBlocks.ALTAR.get());
                 out.accept(ModBlocks.PEDESTAL.get());
                 out.accept(com.sincrown.TrainingDummy.ITEM.get());
+                com.sincrown.armor.PathArmor.pieces().forEach(piece -> out.accept(piece.get()));
 
                 // 按 SinType 顺序分组：维度方块 → 道具与材料 → 武器、圣遗物与印记 → 刷怪蛋。
                 // 暴食

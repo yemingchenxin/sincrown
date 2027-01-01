@@ -567,6 +567,7 @@ public final class EnvyTests {
         level.addFreshEntity(mob);
         level.addNewPlayer(p);
         var arrow = EntityType.ARROW.create(level);
+        arrow.setOwner(p);
         var s = of(p);
         s.ultimate = level.getGameTime() + 200;
         s.nextDrain = s.ultimate;

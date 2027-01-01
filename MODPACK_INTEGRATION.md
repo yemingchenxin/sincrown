@@ -1,5 +1,15 @@
 # 罪冕：蚀天 v0.9.0 · 整合包接入指南
 
+## 旧世界升级（Minecraft 1.21.1）
+
+退出游戏后由原房主完整备份世界，把副本放入新版实例的 `saves/`。双方用同一构建，HMCL 保持原离线账户、名字大小写及联机方式。首次进入后各自检查背包、技能、个人战果和位阶，退出重进再核对。若角色像新建的一样，先退出并在副本中核对 UUID；不会按昵称合并角色。删除内容模组、跨 Minecraft 版本或更换 UUID 不在自动迁移范围内。
+
+服务端首次启动已有世界时尝试创建 `世界目录/sincrown-backups/progress-v1.zip`，已有快照不覆盖。包括存在的 `level.dat`、`level.dat_old`、`data/sincrown_world.dat`、`playerdata` 玩家文件及 `advancements`、`stats` 的 JSON。失败会写日志并继续启动。快照没有区块和维度，不能代替完整备份。需要回滚时优先恢复完整世界；若只排查角色问题，关服后将快照解压到单独目录，对照同一时点的世界副本检查，避免将旧背包和新世界混用。
+
+老角色登录时按 UUID 将已有六域个人通关标志补入世界名单，不重新触发首通、发奖或修改强制位阶。仅持有印记不算通关。未登录的旧角色需等本人登录后回填。缺失的印记列表、技能购买表、冷却表和快捷槽按空集合读取；异常世界记录逐条跳过并写日志。
+
+## 联机与终局
+
 联机协议 **15**。客户端与服务端同时替换为同一构建的 `sincrown-0.9.0.jar`。傲慢新增仅发本人的 `pride_hud`。保留懒惰的 `skill_press`、`skill_release`、`sloth_hud`、`sloth_field`，色欲增加 `lust_hud` 与 `lust_links` 两个服务端下行通道。不要混用旧版或同协议的阶段测试包。
 
 终局任务请监听个人进度 `sincrown:defeat_lucifer`。`sincrown:lucifer` 属于 `#c:bosses` 和 `#sincrown:bosses`；`pride_mirror_crown` 与 `sin_pillar_core` 是可攻击机关。六域通关按不同世界记录计数，强制设置位阶 6 不会代替通关。王庭胜利不发第七域通关事件、不改变位阶；调试指令 `/sincrown boss clear pride` 仅赠予技能，不能代替实战进度。
@@ -148,11 +158,11 @@ Boss 包含 `#c:bosses`、`#sincrown:bosses`、凋灵、末影龙、六域魔君
 }
 ```
 
-`rank` 为 1–4；`cost` 为点数；`karma` 为业力门槛。被动默认 `slot=0, action=passive`。主动槽 1–4 对应 R/V/Z/B，每槽唯一，`cooldown` 为 1–72000 刻。节点名限小写英文、数字和下划线，前置必须存在且无环。数据包可调整已有行为的参数；新增行为仍需 Java 实现。`/reload` 后用 K 检查新树。
+`rank` 为 1–4；`cost` 为点数；`karma` 为业力门槛。被动默认 `slot=0, action=passive`。主动槽 1–4 对应 C/V/Z/B，每槽唯一，`cooldown` 为 1–72000 刻。节点名限小写英文、数字和下划线，前置必须存在且无环。数据包可调整已有行为的参数；新增行为仍需 Java 实现。`/reload` 后用 J 检查新树。
 
 **懒惰绑定。** `sloth.json` 的 `heavy_slump`、`sloth_blink`、`stasis_veil`、`eternal_slumber` 依次占槽 1–4，默认冷却 100 / 120 / 160 / 1200 刻。混搭懒惰技能也须走按下、释放配对；只发 `cast_skill` 不会触发。服务器计时，5 刻进入架势、40 刻自动释放。降低终章的 `karma` 或 `cost` 不能替代个人通关和槽 4 免费赠礼。
 
-**色欲绑定。** `lust.json` 中 `thorn_kiss`、`silk_step`、`thorn_vow`、`crimson_theater` 对应 R/V/Z/B，默认冷却 120 / 140 / 180 / 1200 刻，走 `cast_skill`。保留 `lust_awakening`、`crimson_bond` 两个主干和三条分支的 ID、前置关系。槽 4 只认个人通关与永久赠礼，不能改低 `karma` 或 `cost` 代替；满序还需 1100 业力。混搭不开放凝视和大招，最多维持两条连线。
+**色欲绑定。** `lust.json` 中 `thorn_kiss`、`silk_step`、`thorn_vow`、`crimson_theater` 对应 C/V/Z/B，默认冷却 120 / 140 / 180 / 1200 刻，走 `cast_skill`。保留 `lust_awakening`、`crimson_bond` 两个主干和三条分支的 ID、前置关系。槽 4 只认个人通关与永久赠礼，不能改低 `karma` 或 `cost` 代替；满序还需 1100 业力。混搭不开放凝视和大招，最多维持两条连线。
 
 ## 残香花苑接入
 
@@ -166,7 +176,7 @@ Boss 包含 `#c:bosses`、`#sincrown:bosses`、凋灵、末影龙、六域魔君
 
 **连线与共鸣。** 非队友玩家始终遵循服务器 PvP 规则，创造和旁观玩家不可连线。`lustAllowAllyTransfer=true` 时，同队玩家即使关闭友伤也能代伤，按原份额分摊，不享受主修反伤放大。若要保护村民与同伴，请同时设置 `allowSkillsHitVillagers=false`、`lustAllowAllyTransfer=false`。`lust_transfer`、`lust_pierce`、`lust_strike`、`lust_sting` 都是内部结算，不要加入 `weapon_hits`。`resonance_immune` 用于排除共鸣，并不是免疫魅惑的标签。
 
-色欲与嫉妒、贪婪、暴怒、暴食、懒惰分别触发镜花水月、一掷千金、血色浪漫、蜜毒交欢、沉溺长梦。双罪、混搭和三罪沿用下文 `SinResonanceEvent`；不要另写脚本将折射、代伤再次当作首击。色欲共鸣业力也计入滚动一分钟限额，35 点后减半、50 点封顶，再应用 `karmaMultiplier`。嫉妒技影仅借攻防快照和一次轮换的 R/V/Z，不转移原玩家的连线。
+色欲与嫉妒、贪婪、暴怒、暴食、懒惰分别触发镜花水月、一掷千金、血色浪漫、蜜毒交欢、沉溺长梦。双罪、混搭和三罪沿用下文 `SinResonanceEvent`；不要另写脚本将折射、代伤再次当作首击。色欲共鸣业力也计入滚动一分钟限额，35 点后减半、50 点封顶，再应用 `karmaMultiplier`。嫉妒技影仅借攻防快照和一次轮换的 C/V/Z，不转移原玩家的连线。
 
 ## 沉眠钟域接入
 

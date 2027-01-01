@@ -1,5 +1,6 @@
 package com.sincrown.treasury;
 
+import com.sincrown.test.BossFixture;
 import static com.sincrown.treasury.GildedSovereign.Action.*;
 import static com.sincrown.sin.SinType.*;
 import com.mojang.authlib.GameProfile;
@@ -63,7 +64,7 @@ public final class GildedSovereignTests {
             world=SinWorldData.get(level.getServer());
             tier=world.tier();
             world.setTier(difficulty);
-            altar=t.absolutePos(new BlockPos(1,24,1));
+            altar=t.absolutePos(new BlockPos(1,110,1));
             for (int i=0;i<count;i++) {
                 var player=new Raider(level,i);
                 player.setNoGravity(true);
@@ -96,7 +97,7 @@ public final class GildedSovereignTests {
         float shadow(Raider who,float damage) {
             float hp=boss.getHealth();
             boss.invulnerableTime=0;
-            EnvyCombat.shadow(who,boss,damage);
+            EnvyCombat.shadow(who,boss,BossFixture.shadowInput(damage));
             return hp-boss.getHealth();
         }
         void heart() {
@@ -263,8 +264,8 @@ public final class GildedSovereignTests {
             float last=0;
             for (int n=1;n<=4;n++) try (var a=new Arena(t,n,tier)) {
                 float hp=a.boss.getMaxHealth();
-                t.assertTrue(hp>last && hp>previous[n-1] && near(hp,solo[tier-1]*(1+.55*(n-1)))
-                        && near(a.boss.getAttributeValue(Attributes.ATTACK_DAMAGE),(14.5+n-1)*new double[]{1,1.06,1.13,1.21,1.30,1.40,1.50}[tier-1]),"scaling "+tier+"/"+n);
+                t.assertTrue(hp>last && hp>previous[n-1] && near(hp,BossFixture.health(solo[tier-1]*(1+.55*(n-1))))
+                        && near(a.boss.getAttributeValue(Attributes.ATTACK_DAMAGE),BossFixture.attack((14.5+n-1)*new double[]{1,1.06,1.13,1.21,1.30,1.40,1.50}[tier-1])),"scaling "+tier+"/"+n);
                 previous[n-1]=last=hp;
             }
         }

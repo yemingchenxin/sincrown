@@ -107,7 +107,10 @@ public final class WrathCombat {
     }
 
     private static void burn(ServerPlayer p, float paid) {
-        if (paid > 0) p.setHealth(p.getHealth() - paid);
+        if (paid > 0) {
+            p.setHealth(p.getHealth() - paid);
+            com.sincrown.armor.ArmorEffects.ignited(p);
+        }
         var s = of(p);
         if (knows(p, "blood_furnace")) s.boiling = now(p) + 100;
         if (knows(p, "relentless_fury") && (main(p) || p.getData(com.sincrown.data.SinData.PLAYER).carries(SinType.WRATH))) s.enrage(p);
@@ -243,7 +246,7 @@ public final class WrathCombat {
             float before = e.getHealth();
             if (e instanceof com.sincrown.banquet.MawAttendant attendant) attendant.choke();
             if (e instanceof com.sincrown.fissure.MawStalker maw) maw.lockJaw();
-            if (strike(p, e, SkillPower.roar(SkillPower.attack(p)) * active(p, "crimson_roar"), false)) {
+            if (WrathDamage.activeHit(p, e, SkillPower.roar(SkillPower.attack(p)) * active(p, "crimson_roar"))) {
                 hit = true;
                 total += Math.max(0, before - e.getHealth());
                 if (!main(p)) com.sincrown.sin.SinResonanceManager.skill(p, e, SinType.WRATH);
@@ -286,7 +289,7 @@ public final class WrathCombat {
         s.surge = now(p) + 80;
         boolean elite = false;
         for (var e : nearby(p, 4.5, false)) {
-            if (!strike(p, e, SkillPower.leap(SkillPower.attack(p)) * active(p, "fissure_leap"), false)) continue;
+            if (!WrathDamage.activeHit(p, e, SkillPower.leap(SkillPower.attack(p)) * active(p, "fissure_leap"))) continue;
             if (!main(p)) com.sincrown.sin.SinResonanceManager.skill(p, e, SinType.WRATH);
             if (e.isAlive()) s.brand(p, e, 2);
             elite |= SinTargets.isElite(e);

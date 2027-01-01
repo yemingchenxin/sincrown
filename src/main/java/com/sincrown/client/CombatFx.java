@@ -90,7 +90,11 @@ final class CombatFx {
         }
         if (numbers.size() == MAX_NUMBERS) numbers.removeFirst();
         String text = msg.value() < .01f ? "<0.01" : LiveHud.num(msg.value());
-        numbers.add(new Hit(msg.target(), msg.end(), text, msg.tint(), clock, lane));
+        // Leave the dummy's persistent hit / total / DPS nameplate readable.
+        var target = Minecraft.getInstance().level.getEntity(msg.target());
+        var point = target instanceof com.sincrown.TrainingDummy
+                ? target.position().add(0, target.getBbHeight() + .95, 0) : msg.end();
+        numbers.add(new Hit(msg.target(), point, text, msg.tint(), clock, lane));
     }
 
     static void tick(ClientTickEvent.Post event) {
@@ -116,6 +120,7 @@ final class CombatFx {
     }
 
     static void render(RenderLevelStageEvent event) {
+        if (com.sincrown.client.vfx.ShaderCompat.shadowPass()) return;
         SinCrownVfxEngine.render(event, clock);
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || (active.isEmpty() && numbers.isEmpty())
                 || !SinCrownConfig.FLOATING_FEEDBACK.get()) return;

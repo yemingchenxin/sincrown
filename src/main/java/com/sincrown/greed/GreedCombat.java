@@ -102,6 +102,8 @@ public final class GreedCombat {
     }
 
     private static LivingEntity aim(ServerPlayer p, double reach) {
+        var focus = com.sincrown.sin.EpicCombat.focus(p, reach);
+        if (focus != null) return focus;
         var from = p.getEyePosition();
         var to = p.pick(reach, 1, false).getLocation();
         var hit = ProjectileUtil.getEntityHitResult(p, from, to, p.getBoundingBox().expandTowards(to.subtract(from)).inflate(1),

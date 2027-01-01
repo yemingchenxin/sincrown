@@ -91,7 +91,7 @@ class CheckVfx {
             glViewport(i%3*400,(rows-1-i/3)*cell,400,cell);
             float t=skills?.38f:i==7?.23f:i==8?.54f:.385f;
             var cue=VfxTimeline.cue(ids[i]);
-            int tint=colors[skills?i/3:i];
+            int tint=cue.tint(colors[skills?i/3:i]);
             zoom=skills?Math.min(1.85f,5.1f/(float)cue.radius()):1;
             if(cue.shape()==VfxTimeline.Shape.PROJECTION) zoom=1.57f;
             if(cue.shape()==VfxTimeline.Shape.STEP) zoom=1.54f;

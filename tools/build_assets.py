@@ -14,6 +14,10 @@ from verify_assets import verify
 
 
 def build():
+    from art_pipeline import sin_combos
+    sin_combos.build()
+    from art_pipeline import skill_combos
+    skill_combos.build()
     textures = []
     for name in ("sin_relic", "sin_mark"):
         path = ASSETS / "textures/slot" / f"{name}.png"
@@ -22,6 +26,8 @@ def build():
     sheet(textures, PREVIEWS / "icons.png", columns=3)
     from art_pipeline import training_dummy
     training_dummy.build()
+    from art_pipeline import path_armor
+    path_armor.build()
     altar.build()
     seals.build()
     gothic.build()

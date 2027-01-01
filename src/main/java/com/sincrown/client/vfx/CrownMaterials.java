@@ -19,7 +19,7 @@ public final class CrownMaterials {
     private static TextureTarget copy;
     static final RenderType GLOW = RenderType.create("sincrown_filament", DefaultVertexFormat.POSITION_COLOR,
             VertexFormat.Mode.QUADS,65536,false,false,RenderType.CompositeState.builder()
-            .setShaderState(new ShaderStateShard(() -> light!=null && SinCrownConfig.VFX_QUALITY.get()>=2
+            .setShaderState(new ShaderStateShard(() -> light!=null && SinCrownConfig.VFX_QUALITY.get()>=2 && !ShaderCompat.packActive()
                     ? light : GameRenderer.getPositionColorShader())).setTransparencyState(LIGHTNING_TRANSPARENCY)
             .setWriteMaskState(COLOR_WRITE).setCullState(NO_CULL).createCompositeState(false));
     static final RenderType LENS = RenderType.create("sincrown_refraction", DefaultVertexFormat.POSITION_TEX_COLOR,
@@ -72,10 +72,15 @@ public final class CrownMaterials {
         return true;
     }
     static void ring(VertexConsumer out, Matrix4f matrix, float r, int tint, double opacity) {
+        ring(out,matrix,r,tint,0,opacity);
+    }
+    // Each two-unit UV interval selects a lens profile without splitting the shared draw call.
+    static void ring(VertexConsumer out, Matrix4f matrix, float r, int tint, int profile, double opacity) {
+        float u=2*profile;
         int argb=(int)(opacity*255)<<24 | (tint&0xffffff);
-        out.addVertex(matrix,-r,-r,0).setUv(0,0).setColor(argb);
-        out.addVertex(matrix,r,-r,0).setUv(1,0).setColor(argb);
-        out.addVertex(matrix,r,r,0).setUv(1,1).setColor(argb);
-        out.addVertex(matrix,-r,r,0).setUv(0,1).setColor(argb);
+        out.addVertex(matrix,-r,-r,0).setUv(u,0).setColor(argb);
+        out.addVertex(matrix,r,-r,0).setUv(u+1,0).setColor(argb);
+        out.addVertex(matrix,r,r,0).setUv(u+1,1).setColor(argb);
+        out.addVertex(matrix,-r,r,0).setUv(u,1).setColor(argb);
     }
 }

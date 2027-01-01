@@ -319,7 +319,7 @@ public final class GreedTests {
         var enemy = EntityType.HUSK.create(level);
         var drop = new ItemEntity(level, 0, 0, 0, new ItemStack(Items.GOLD_NUGGET, 4));
         try {
-            NeoForge.EVENT_BUS.post(new LivingDropsEvent(enemy, p.damageSources().playerAttack(p), List.of(drop), true));
+            NeoForge.EVENT_BUS.post(new LivingDropsEvent(enemy, p.damageSources().playerAttack(p), new ArrayList<>(List.of(drop)), true));
             t.assertTrue(GreedCombat.isFresh(drop), "hostile drops not marked");
             var inv = p.getInventory();
             for (int i = 0; i < inv.items.size(); i++) inv.setItem(i, new ItemStack(Items.DIRT, 64));
@@ -1682,6 +1682,7 @@ public final class GreedTests {
         var p = player(t, true);
         var mob = EntityType.RAVAGER.create(p.serverLevel());
         var arrow = EntityType.ARROW.create(p.serverLevel());
+        arrow.setOwner(p);
         try {
             vault(p).setItem(0, new ItemStack(Items.NETHERITE_BLOCK, 64));
             vault(p).allocation.set(0, 12);

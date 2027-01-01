@@ -89,6 +89,7 @@ public final class GluttonyCombat {
                     if (!GluttonyDamage.strike(p,e,amount,false,true,true)) continue;
                     com.sincrown.sin.CrossSkills.jaws(p,e);
                     GluttonyDamage.bite(e);
+                    if (!echo && SinTargets.rewards(p, e)) com.sincrown.armor.ArmorEffects.bite(p);
                     meat |= SinTargets.rewards(p, e);
                     rich |= SinTargets.isElite(e);
                 }

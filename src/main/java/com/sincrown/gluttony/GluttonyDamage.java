@@ -67,6 +67,7 @@ public final class GluttonyDamage {
     }
     static void bite(LivingEntity e) { e.getData(TARGET).vulnerable = e.level().getGameTime() + 80; }
     private static void incoming(LivingIncomingDamageEvent event) {
+        if (event.getSource() instanceof com.sincrown.armor.ArmorEffects.Extra) return;
         if (event.getSource() instanceof com.sincrown.lust.LustTransferDamage) return;
         var e = event.getEntity();
         var source = event.getSource();

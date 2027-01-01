@@ -6,6 +6,11 @@
   "pages": [
     {
       "type": "patchouli:crafting",
+      "text": "找不到蜂巢？用糖、蒲公英和虞美人合成蜂蜜块。省角门框用三块，骨钥用一块。另备两块可代替两个蜜脾制作髓核。",
+      "recipe": "sincrown:floral_honey_block"
+    },
+    {
+      "type": "patchouli:crafting",
       "text": "用十块焦骨餐框围出宽2格、高3格的竖直空洞，四角可省。",
       "recipe": "sincrown:banquet_frame"
     },

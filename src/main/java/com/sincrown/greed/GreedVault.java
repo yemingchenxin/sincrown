@@ -20,6 +20,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 public final class GreedVault extends SimpleContainer {
     public static final int BASE = 27, SIZE = 54;
     private static final TagKey<Item> BLACKLIST = TagKey.create(Registries.ITEM, SinCrown.id("greed/blacklist"));
+    private static final TagKey<Item> LOOT_ONLY = TagKey.create(Registries.ITEM, SinCrown.id("greed/loot_only"));
     private static final int[] PRICES = {2340, 360, 260, 120, 108, 40, 36, 12, 9, 4, 1};
     private static final List<TagKey<Item>> TAGS = java.util.Arrays.stream(PRICES)
             .mapToObj(v -> TagKey.create(Registries.ITEM, SinCrown.id("greed/value_" + v))).toList();
@@ -62,7 +63,16 @@ public final class GreedVault extends SimpleContainer {
     }
 
     public static int price(ItemStack stack) {
-        if (stack.isEmpty() || stack.is(BLACKLIST)) return 0;
+        if (stack.isEmpty() || stack.is(BLACKLIST) || stack.is(LOOT_ONLY)) return 0;
+        return taggedPrice(stack);
+    }
+
+    // Only for server-marked fresh loot and direct skill payouts, never inventory wealth.
+    static int rewardPrice(ItemStack stack) {
+        return stack.isEmpty() || stack.is(BLACKLIST) ? 0 : taggedPrice(stack);
+    }
+
+    private static int taggedPrice(ItemStack stack) {
         for (int i = 0; i < PRICES.length; i++) {
             if (stack.is(TAGS.get(i))) return PRICES[i];
         }

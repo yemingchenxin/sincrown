@@ -62,9 +62,9 @@ import org.lwjgl.glfw.GLFW;
 @Mod(value = SinCrown.MODID, dist = Dist.CLIENT)
 public final class SinCrownClient implements SinNetwork.Receiver {
     static final KeyMapping STATS = key("live_stats", GLFW.GLFW_KEY_O);
-    static final KeyMapping TREE = key("tree", GLFW.GLFW_KEY_K);
+    static final KeyMapping TREE = key("tree", GLFW.GLFW_KEY_J);
     static final KeyMapping VAULT = key("greed_vault", GLFW.GLFW_KEY_H);
-    static final List<KeyMapping> SLOTS = List.of(key("slot_1", GLFW.GLFW_KEY_R),
+    static final List<KeyMapping> SLOTS = List.of(key("slot_1", GLFW.GLFW_KEY_C),
             key("slot_2", GLFW.GLFW_KEY_V), key("slot_3", GLFW.GLFW_KEY_Z), key("slot_4", GLFW.GLFW_KEY_B));
     private static SyncSinDataS2CPayload player;
     private static SyncSinWorldS2CPayload world;
@@ -76,6 +76,7 @@ public final class SinCrownClient implements SinNetwork.Receiver {
 
     public SinCrownClient(IEventBus modBus) {
         SinNetwork.bind(this);
+        modBus.addListener(PathArmorModels::register);
         modBus.addListener(BanquetSky::registerShader);
         modBus.addListener(com.sincrown.client.vfx.CrownMaterials::register);
         modBus.addListener((RegisterMenuScreensEvent event) ->
@@ -84,11 +85,11 @@ public final class SinCrownClient implements SinNetwork.Receiver {
         {
             e.register(SinCrown.id("mirror_rift"), new EnvySky());
             e.register(SinCrown.id("rot_banquet"),new BanquetSky());
-            e.register(SinCrown.id("slumber_realm"), new RiftSky("slumber_sky"));
+            e.register(SinCrown.id("slumber_realm"), new MonumentSky("slumber", 90, 38, .62f));
             e.register(SinCrown.id("inverted_firmament"), new FirmamentSky());
-            e.register(SinCrown.id("crimson_garden"), new RiftSky("garden_sky"));
+            e.register(SinCrown.id("crimson_garden"), new MonumentSky("garden", 90, 38, .62f));
             e.register(SinCrown.id("cinder_fissure"),new FissureSky());
-            e.register(SinCrown.id("sunken_treasury"),new TreasurySky());
+            e.register(SinCrown.id("sunken_treasury"),new MonumentSky("treasury", -90, 34, .66f));
         });
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(STATS);
@@ -161,7 +162,10 @@ public final class SinCrownClient implements SinNetwork.Receiver {
                 LiveHud.bossBottom = Math.max(LiveHud.bossBottom, e.getY() + e.getIncrement()));
         NeoForge.EVENT_BUS.addListener(SlothKeys::key);
         NeoForge.EVENT_BUS.addListener(SlothKeys::mouse);
-        NeoForge.EVENT_BUS.addListener((ScreenEvent.Opening event) -> SlothKeys.cancel());
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.Opening event) -> {
+            SlothKeys.cancel();
+            discardMenus();
+        });
         NeoForge.EVENT_BUS.addListener(SinCrownClient::input);
         NeoForge.EVENT_BUS.addListener(SeedRenderer::particles);
         NeoForge.EVENT_BUS.addListener(SeedRenderer::tremor);
@@ -205,11 +209,21 @@ public final class SinCrownClient implements SinNetwork.Receiver {
                 com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM, code, "itemGroup.sincrown");
     }
 
+    private static void discardMenus() {
+        while (STATS.consumeClick()) {}
+        while (TREE.consumeClick()) {}
+        while (VAULT.consumeClick()) {}
+    }
+
     private static void input(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
         SlothKeys.tick(mc);
         FissureSky.tick(mc);
-        if (mc.player == null || mc.screen != null || mc.isPaused() || player == null || world == null) return;
+        if (mc.player == null || mc.screen != null || mc.getOverlay() != null || !mc.isWindowActive()
+                || mc.isPaused() || player == null || world == null) {
+            discardMenus();
+            return;
+        }
         while (STATS.consumeClick()) {
             var modes = SinCrownConfig.StatPanelMode.values();
             var option = SinCrownConfig.STAT_PANEL_MODE;
@@ -226,16 +240,6 @@ public final class SinCrownClient implements SinNetwork.Receiver {
         if (TREE.consumeClick()) {
             mc.setScreen(new SkillTreeScreen());
             GothicGui.click();
-            return;
-        }
-        for (int i = 0; i < SLOTS.size(); i++) {
-            if (!SLOTS.get(i).consumeClick()) continue;
-            var sin = player.data().main().orElse(null);
-            if (sin == null) {
-                mc.player.displayClientMessage(Component.translatable("command.sincrown.no_path"), true);
-                continue;
-            }
-            cast(i + 1);
         }
     }
 
@@ -303,7 +307,12 @@ public final class SinCrownClient implements SinNetwork.Receiver {
     }
 
     public static void cast(int slot) {
-        var binding = player == null ? null : player.data().binding(slot);
+        if (player == null || Minecraft.getInstance().player == null) return;
+        if (player.data().main().isEmpty()) {
+            Minecraft.getInstance().player.displayClientMessage(Component.translatable("command.sincrown.no_path"), true);
+            return;
+        }
+        var binding = player.data().binding(slot);
         if (binding == null || binding.source() != SinType.SLOTH)
             PacketDistributor.sendToServer(new CastSkillC2SPayload(slot));
     }

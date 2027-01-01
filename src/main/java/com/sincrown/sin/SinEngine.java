@@ -118,7 +118,8 @@ public final class SinEngine {
     }
 
     public static void castWithFeedback(ServerPlayer player, int slot) {
-        if (attempt(player, slot) == Cast.NOT_READY)
+        // Always attempt valid recasts; only suppress redundant failure text after a successful tap.
+        if (attempt(player, slot) == Cast.NOT_READY && !CombatHud.justCast(player, slot))
             player.displayClientMessage(Component.translatable("message.sincrown.not_ready"), true);
     }
 
@@ -131,7 +132,8 @@ public final class SinEngine {
     }
 
     private static Cast execute(ServerPlayer player, int slot) {
-        if (!player.server.isSameThread() || !ready(player) || slot < 1 || slot > SkillNode.MAX_SLOTS) return Cast.NOT_READY;
+        if (!player.server.isSameThread() || !ready(player) || slot < 1 || slot > SkillNode.MAX_SLOTS
+                || !EpicCombat.canCast(player)) return Cast.NOT_READY;
         var data = player.getData(SinData.PLAYER);
         var binding = data.binding(slot);
         if (binding == null || !com.sincrown.sloth.SlothInput.permits(player, slot)) return Cast.NOT_READY;

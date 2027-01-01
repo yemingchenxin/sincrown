@@ -16,15 +16,19 @@ import net.minecraft.world.phys.AABB;
 
 /** One bounded world pass shared by local and replicated casts. No entity references survive a frame. */
 public final class SinCrownVfxEngine {
-    private record Instance(VfxTimeline.Cue cue, Vec3 anchor, Quaternionf rotation, double length,
+    record Instance(VfxTimeline.Cue cue, Vec3 anchor, Quaternionf rotation, double length,
                             int tint, long start, boolean local, AABB bounds) {
         boolean ultimate() { return cue.emblem()!=VfxTimeline.Emblem.NONE; }
         int priority() { return (local?2:0)+(ultimate()?1:0); }
     }
     private static final List<Instance> live = new ArrayList<>();
     private SinCrownVfxEngine() {}
-    public static void clear() { live.clear(); CrownMaterials.clear(); WeaponTrails.clear(); }
-    public static void tick(long now) { WeaponTrails.tick(now); live.removeIf(f -> now-f.start >= f.cue.ticks()); }
+    public static void clear() { live.clear(); CombatLighting.clear(); BossFx.clear(); CrownMaterials.clear(); WeaponTrails.clear(); }
+    public static void tick(long now) {
+        WeaponTrails.tick(now);
+        live.removeIf(f -> now-f.start >= f.cue.ticks());
+        CombatLighting.tick(now, live);
+    }
 
     public static void play(SkillFeedbackS2CPayload msg, long now, boolean local) {
         int quality = SinCrownConfig.VFX_QUALITY.get();
@@ -45,7 +49,7 @@ public final class SinCrownVfxEngine {
             default -> { }
         }
         var bounds=new AABB(anchor,length>0?msg.end():anchor).inflate(cue.emblem()!=VfxTimeline.Emblem.NONE?9:Math.max(3,cue.radius()+2));
-        var next=new Instance(cue,anchor,rotation,length,msg.tint(),now,local,bounds);
+        var next=new Instance(cue,anchor,rotation,length,cue.tint(msg.tint()),now,local,bounds);
         int limit = 8+quality*8;
         while (live.size()>=limit) {
             int victim=0;
@@ -65,6 +69,7 @@ public final class SinCrownVfxEngine {
         double time=now+event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var buffers=Minecraft.getInstance().renderBuffers().bufferSource();
         CrownMaterials.time(time);
+        BossFx.render(event,quality);
         if(live.isEmpty()) return;
         var visible=new ArrayList<Instance>(live.size());
         int nearby=0;
@@ -76,7 +81,8 @@ public final class SinCrownVfxEngine {
         }
         if(visible.isEmpty()) return;
         double exposure=1/Math.sqrt(Math.max(1,nearby));
-        if(quality>=3 && SinCrownConfig.VFX_LENS.get()) {
+        boolean pack=ShaderCompat.packActive();
+        if(!pack && quality>=3 && SinCrownConfig.VFX_LENS.get()) {
             VertexConsumer lens=null;
             for(var fx:visible) {
                 double age=time-fx.start;
@@ -96,7 +102,13 @@ public final class SinCrownVfxEngine {
                 pose.mulPose(event.getCamera().rotation());
                 if(inside) pose.translate(0,0,-1.5);
                 float radius=(float)((inside?1.9:fx.cue.radius())*(.16+.84*u*(2-u)));
-                CrownMaterials.ring(lens,pose.last().pose(),radius,fx.tint,
+                int distortion=switch(fx.cue.emblem()) {
+                    case MIRROR -> 1;
+                    case RUPTURE -> 2;
+                    case MAW -> 3;
+                    default -> 0;
+                };
+                CrownMaterials.ring(lens,pose.last().pose(),radius,fx.tint,distortion,
                         (ultimate?.88:.53)*Math.sin(Math.PI*u)*(fx.local?1:.62)*exposure);
                 pose.popPose();
             }
@@ -113,15 +125,12 @@ public final class SinCrownVfxEngine {
             pose.translate(pos.x,pos.y,pos.z);
             pose.mulPose(fx.rotation);
             Matrix4f matrix=pose.last().pose();
-            VfxTimeline.draw((a,b,c,d,inner,outer)->{
-                vertex(out,matrix,a,inner); vertex(out,matrix,b,inner);
-                vertex(out,matrix,c,outer); vertex(out,matrix,d,outer);
-            },fx.cue,time-fx.start,fx.tint,detail,fx.length,opacity);
+            VfxTimeline.draw(mesh(out,matrix),fx.cue,time-fx.start,fx.tint,detail,fx.length,opacity);
             pose.popPose();
         }
         buffers.endBatch(GLOW);
         double intensity=SinCrownConfig.VFX_AURA.get();
-        if(quality<2 || intensity<=0 || !CrownMaterials.hasAura()) return;
+        if(pack || quality<2 || intensity<=0 || !CrownMaterials.hasAura()) return;
         var halo=buffers.getBuffer(CrownMaterials.AURA);
         var point=new Vector3f();
         for(var fx:visible) {
@@ -143,6 +152,12 @@ public final class SinCrownVfxEngine {
             },fx.cue,time-fx.start,fx.tint,distance>12?2:quality,fx.length,gain);
         }
         buffers.endBatch(CrownMaterials.AURA);
+    }
+    static VfxTimeline.Mesh mesh(VertexConsumer out,Matrix4f matrix) {
+        return (a,b,c,d,inner,outer)->{
+            vertex(out,matrix,a,inner); vertex(out,matrix,b,inner);
+            vertex(out,matrix,c,outer); vertex(out,matrix,d,outer);
+        };
     }
     private static void vertex(VertexConsumer out, Matrix4f matrix, VfxTimeline.Point p, int argb) {
         out.addVertex(matrix,(float)p.x(),(float)p.y(),(float)p.z()).setColor(argb);

@@ -278,7 +278,7 @@ def verify(assets=ASSETS, java=ROOT / "src/main/java"):
         require(np.all(np.sort(span, axis=1) == [0,2,2]) and np.all(points[:,:,2] > 0),
                 f"{path}: invalid sky block geometry")
 
-    for key in ("blade", "fissure", "treasury"):
+    for key in ("blade", "fissure"):
         mesh = assets/"sky"/(key+"_sky.mesh")
         check(mesh, sky_mesh, mesh)
 
@@ -485,6 +485,22 @@ def verify(assets=ASSETS, java=ROOT / "src/main/java"):
                     {fields[k.strip()] for k in listed[1].split(",")} == expected - {portal},
                     f"{name}: block items must cover all blocks except the portal")
         items.update(block_items)
+        materials = dict(re.findall(r'set\(SinType\.(\w+), "(\w+)"', source('armor/PathArmor')))
+        require(set(materials) == {'ENVY','WRATH','GREED','LUST','SLOTH','GLUTTONY','PRIDE'}, 'armor sets')
+        for path,material in materials.items():
+            name = path.lower()
+            require(material in items, f'{name}: unknown armor repair ingredient')
+            for layer in (1,2):
+                with Image.open(assets/f'textures/models/armor/{name}_layer_{layer}.png') as im:
+                    require(im.size == (64,64) and im.getbbox(), f'{name}: armor UV layer {layer}')
+            for slot,n in [('helmet',5),('chestplate',8),('leggings',7),('boots',4)]:
+                piece = f'{name}_{slot}'
+                items.add(piece)
+                spec = recipes[piece]
+                require(spec['result']['id']=='sincrown:'+piece and spec['key']['#']['item']=='sincrown:'+material
+                        and ''.join(spec['pattern']).count('#')==n, f'{piece}: armor recipe')
+                with Image.open(assets/f'textures/item/{piece}.png') as im:
+                    require(im.size == (16,16) and im.getbbox(), f'{piece}: armor icon')
         types = dict(re.findall(r'(\w+)\s*=\s*TYPES\.register\(\s*"(\w+)"', source("envy/MirrorMob") + source("treasury/TreasuryMob") + source("fissure/FissureMob") + source("banquet/BanquetMob")))
         types.update(re.findall(r'(\w+)\s*=\s*link\("(\w+)"', source("banquet/BanquetMob")))
         types.update(re.findall(r'(\w+)\s*=\s*TYPES\.register\(\s*"(\w+)"', source("seed/SinSeedRupture")))
@@ -499,7 +515,7 @@ def verify(assets=ASSETS, java=ROOT / "src/main/java"):
         mobs.update(mob for _, mob in entities)
         require(len(natives) == len(slumber_types) and dict(natives) == slumber_types,
                 f"Slumber entity registry: {set(natives) ^ set(slumber_types.items())}")
-        require(len(blocks) == 48 and len(items) == 116 and len(mobs) == len(entities) == 41, "registry coverage changed")
+        require(len(blocks) == 48 and len(items) == 144 and len(mobs) == len(entities) == 41, "registry coverage changed")
         require(not re.search(r'DeferredSpawnEggItem\(\s*SlumberMob\.(BOSS|CORE|PROXY)\b', registration),
                 "unexpected Slumber encounter spawn egg")
         require(slumber_blocks <= blocks and {"slumber_key", "clockwork_seal", "clockwork_dreamkeeper_spawn_egg",
@@ -862,7 +878,7 @@ def verify(assets=ASSETS, java=ROOT / "src/main/java"):
                 "guide binding missing")
         require(recipes["charge_shardblade"]["result"]["components"]["sincrown:mirror_energy"] == 100,
                 "broken blade recharge")
-        materials = {"stick", "bone", "honey_block", "honeycomb", "leather", "book", "charcoal", "cobbled_deepslate", "gold_ingot", "amethyst_shard",
+        materials = {"stick", "bone", "sugar", "dandelion", "poppy", "leather", "book", "charcoal", "cobbled_deepslate", "gold_ingot", "amethyst_shard",
                      "iron_ingot", "iron_axe", "iron_sword", "diamond_sword", "obsidian", "diamond", "gold_block",
                      "magma_block", "blaze_rod", "iron_block", "deepslate_bricks", "magma_cream",
                      "packed_ice", "clock", "phantom_membrane", "string", "chain", "rose_bush", "ender_pearl", "ender_eye", "amethyst_block"}
@@ -892,6 +908,7 @@ def verify(assets=ASSETS, java=ROOT / "src/main/java"):
                             parsed[data/"tags/item"/(local(p["tag"])+".json")]["values"] for p in parts]
             result = spec["result"]["id"]
             require(local(result) in items or result == "patchouli:guide_book" or
+                    (name == "floral_honey_block" and result == "minecraft:honey_block") or
                     (name.startswith("reclaim_") and result in salvage_outputs), f"{name}: bad craft output")
             require(result not in personal_rewards, f"{name}: personal boss reward is craftable")
             require(result != "sincrown:clockwork_seal", f"{name}: clockwork seal must come from the tower")
@@ -1416,7 +1433,7 @@ def verify(assets=ASSETS, java=ROOT / "src/main/java"):
         realm = source("garden/GardenRealm")
         client = source("client/SinCrownClient")
         require('GENERATORS.register("garden_terraces",' in realm and 'register("garden_return",' in source("garden/GardenPortal")
-                and 'register(SinCrown.id("crimson_garden"), new RiftSky("garden_sky"))' in client
+                and 'register(SinCrown.id("crimson_garden"), new MonumentSky("garden", 90, 38, .62f))' in client
                 and "GardenPetals::emit" in client and "GardenMobFx::render" in client, "Garden registration")
         frame = recipes["garden_frame"]
         require(frame["result"]["count"] == 4 and sorted(x["item"] for x in frame["ingredients"]) ==
@@ -1549,7 +1566,7 @@ def verify(assets=ASSETS, java=ROOT / "src/main/java"):
                 and generator["type"] == "sincrown:slumber_islands"
                 and generator["biome_source"] == {"type": "minecraft:fixed", "biome": key}, "dimension wiring")
         require('GENERATORS.register("slumber_islands",' in source("slumber/SlumberRealm") and
-                'register(SinCrown.id("slumber_realm"), new RiftSky("slumber_sky"))' in source("client/SinCrownClient"),
+                'register(SinCrown.id("slumber_realm"), new MonumentSky("slumber", 90, 38, .62f))' in source("client/SinCrownClient"),
                 "Slumber generator or sky binding")
         biome = parsed[data/"worldgen/biome/slumber_realm.json"]
         spawns = biome["spawners"]["monster"]
@@ -1757,18 +1774,12 @@ def verify(assets=ASSETS, java=ROOT / "src/main/java"):
                 {"minecraft:gold_ingot","minecraft:emerald","sincrown:greed_coin"}, "treasury_portal",
                 (("block/treasury_portal",16),("item/vault_seal",32),("item/treasury_key",32)), "treasury_ambient", "treasury_sky")
         env = assets/"textures/environment"
-        for name, clamp in (("treasury_sky", False), ("treasury_balance", True)):
-            meta = parsed[env/f"{name}.png.mcmeta"]["texture"]
-            require(meta.get("blur") is True and meta.get("clamp") is clamp, f"{name}: incorrect sky filtering")
-        with Image.open(env/"treasury_balance.png") as atlas:
-            require(atlas.mode == "RGBA" and atlas.size == (2048, 2048), "Treasury balance atlas format")
-            alpha = np.asarray(atlas.getchannel("A"))
-            require(not alpha[:1920, [0, -1]].any() and not alpha[[0, 1919, 1920, -1]].any(),
-                    "Treasury balance: visible edge or light sprite bleed")
-            require(alpha[1984, 64] and not alpha[1920:, 128:].any(), "Treasury balance: misplaced spark")
-            # The pillar must continue through row 1552 (east at eye level), not float above it.
-            require(np.all(alpha[1530:1600, 900:1148] > 240) and alpha[220, 1024] > 240,
-                    "Treasury balance: missing foundation or spire")
+        for name in ('treasury','banquet','garden','slumber'):
+            with Image.open(env/f"{name}_monument.png") as im:
+                require(im.mode == 'RGBA' and im.size == (512,512), f'{name}: monument format')
+                alpha = np.asarray(im.getchannel('A'))
+                require(not alpha[[0,-1]].any() and not alpha[:,[0,-1]].any()
+                        and (alpha>200).sum()>30000, f'{name}: empty or clipped monument')
         for name,price in (("vault_seal",120),("taxman_ledger",36),("warden_ingot",40)):
             require("sincrown:"+name in parsed[data/"tags/item/greed"/f"value_{price}.json"]["values"], "valuation "+name)
             if price!=120:

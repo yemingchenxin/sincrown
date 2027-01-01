@@ -20,6 +20,11 @@ final class SlothKeys {
     private SlothKeys() {}
 
     static void key(InputEvent.Key event) {
+        if (event.getAction() == GLFW.GLFW_REPEAT) {
+            for (var key : new net.minecraft.client.KeyMapping[]{SinCrownClient.STATS, SinCrownClient.TREE, SinCrownClient.VAULT}) {
+                if (key.matches(event.getKey(), event.getScanCode())) key.consumeClick();
+            }
+        }
         for (int i = 0; i < held.length; i++) {
             if (SinCrownClient.SLOTS.get(i).matches(event.getKey(), event.getScanCode())) edge(i, event.getAction());
         }
@@ -33,7 +38,7 @@ final class SlothKeys {
 
     private static boolean active(Minecraft mc) {
         return mc.player != null && mc.player.isAlive() && !mc.player.isSpectator() && mc.isWindowActive()
-                && mc.screen == null && !mc.isPaused() && SinCrownClient.player() != null && SinCrownClient.world() != null;
+                && mc.screen == null && mc.getOverlay() == null && !mc.isPaused() && SinCrownClient.player() != null && SinCrownClient.world() != null;
     }
 
     private static void edge(int i, int action) {
@@ -44,9 +49,12 @@ final class SlothKeys {
             if (held[i] != null) release(i, !active(mc) || !held[i].binding.equals(binding));
             return;
         }
-        if (binding == null || binding.source() != SinType.SLOTH) return;
         // NeoForge posts after vanilla fills the click queue, including keyboard repeats.
         if (!SinCrownClient.SLOTS.get(i).consumeClick() || action != GLFW.GLFW_PRESS || held[i] != null || !active(mc)) return;
+        if (binding == null || binding.source() != SinType.SLOTH) {
+            SinCrownClient.cast(i + 1);
+            return;
+        }
         held[i] = new Press(++sequence, binding);
         PacketDistributor.sendToServer(new SkillPressC2SPayload(i + 1, sequence));
     }

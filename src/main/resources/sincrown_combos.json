@@ -1,0 +1,207 @@
+{
+  "chains": [
+    {
+      "item": "shardblade_of_envy",
+      "strikes": [
+        {
+          "name": "envy_1",
+          "start": 0.095,
+          "contact": 0.21,
+          "recovery": 0.355,
+          "speed": 1.8,
+          "reach": 2.12
+        },
+        {
+          "name": "envy_2",
+          "start": 0.11,
+          "contact": 0.23,
+          "recovery": 0.38,
+          "speed": 1.8,
+          "reach": 2.12
+        },
+        {
+          "name": "envy_3",
+          "start": 0.165,
+          "contact": 0.285,
+          "recovery": 0.52,
+          "speed": 1.8,
+          "reach": 2.12
+        }
+      ]
+    },
+    {
+      "item": "cinder_greataxe",
+      "strikes": [
+        {
+          "name": "wrath_1",
+          "start": 0.21,
+          "contact": 0.39,
+          "recovery": 0.67,
+          "speed": 0.8,
+          "reach": 2.32
+        },
+        {
+          "name": "wrath_2",
+          "start": 0.185,
+          "contact": 0.36,
+          "recovery": 0.625,
+          "speed": 0.8,
+          "reach": 2.32
+        },
+        {
+          "name": "wrath_3",
+          "start": 0.345,
+          "contact": 0.555,
+          "recovery": 0.98,
+          "speed": 0.8,
+          "reach": 2.32
+        }
+      ]
+    },
+    {
+      "item": "maw_cleaver",
+      "strikes": [
+        {
+          "name": "gluttony_1",
+          "start": 0.19,
+          "contact": 0.385,
+          "recovery": 0.63,
+          "speed": 1.1,
+          "reach": 2.38
+        },
+        {
+          "name": "gluttony_2",
+          "start": 0.165,
+          "contact": 0.355,
+          "recovery": 0.595,
+          "speed": 1.1,
+          "reach": 2.38
+        },
+        {
+          "name": "gluttony_3",
+          "start": 0.255,
+          "contact": 0.49,
+          "recovery": 0.825,
+          "speed": 1.1,
+          "reach": 2.38
+        }
+      ]
+    },
+    {
+      "item": "gilded_reaper",
+      "strikes": [
+        {
+          "name": "greed_1",
+          "start": 0.155,
+          "contact": 0.275,
+          "recovery": 0.475,
+          "speed": 1.4,
+          "reach": 2.22
+        },
+        {
+          "name": "greed_2",
+          "start": 0.115,
+          "contact": 0.255,
+          "recovery": 0.425,
+          "speed": 1.4,
+          "reach": 2.22
+        },
+        {
+          "name": "greed_3",
+          "start": 0.205,
+          "contact": 0.365,
+          "recovery": 0.645,
+          "speed": 1.4,
+          "reach": 2.22
+        }
+      ]
+    },
+    {
+      "item": "thorn_whipblade",
+      "strikes": [
+        {
+          "name": "lust_1",
+          "start": 0.135,
+          "contact": 0.285,
+          "recovery": 0.425,
+          "speed": 1.8,
+          "reach": 2.65
+        },
+        {
+          "name": "lust_2",
+          "start": 0.12,
+          "contact": 0.275,
+          "recovery": 0.41,
+          "speed": 1.8,
+          "reach": 2.65
+        },
+        {
+          "name": "lust_3",
+          "start": 0.175,
+          "contact": 0.365,
+          "recovery": 0.625,
+          "speed": 1.8,
+          "reach": 2.65
+        }
+      ]
+    },
+    {
+      "item": "stasis_bow",
+      "strikes": [
+        {
+          "name": "sloth_1",
+          "start": 0.16,
+          "contact": 0.28,
+          "recovery": 0.48,
+          "speed": 4.0,
+          "reach": 1.92
+        },
+        {
+          "name": "sloth_2",
+          "start": 0.125,
+          "contact": 0.26,
+          "recovery": 0.435,
+          "speed": 4.0,
+          "reach": 1.92
+        },
+        {
+          "name": "sloth_3",
+          "start": 0.225,
+          "contact": 0.39,
+          "recovery": 0.695,
+          "speed": 4.0,
+          "reach": 1.92
+        }
+      ]
+    },
+    {
+      "item": "broken_crown_blade",
+      "strikes": [
+        {
+          "name": "pride_1",
+          "start": 0.13,
+          "contact": 0.245,
+          "recovery": 0.405,
+          "speed": 2.0,
+          "reach": 2.42
+        },
+        {
+          "name": "pride_2",
+          "start": 0.125,
+          "contact": 0.265,
+          "recovery": 0.455,
+          "speed": 2.0,
+          "reach": 2.42
+        },
+        {
+          "name": "pride_3",
+          "start": 0.225,
+          "contact": 0.4,
+          "recovery": 0.7,
+          "speed": 2.0,
+          "reach": 2.42
+        }
+      ]
+    }
+  ]
+}

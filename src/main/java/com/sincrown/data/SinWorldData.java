@@ -45,6 +45,13 @@ public final class SinWorldData extends SavedData {
         return true;
     }
 
+    /** Pre-winner saves kept first clears only on the player. Never infer them from a mark or a name. */
+    public void restoreWinners(UUID id, SinData player) {
+        for (var sin : SinType.values()) {
+            if (player.cleared(sin)) recordWinner(sin, id);
+        }
+    }
+
     private void tierChanged(int previous) {
         if (server != null && previous != tier())
             NeoForge.EVENT_BUS.post(new SinTierChangeEvent(server, previous, tier()));
@@ -232,28 +239,41 @@ public final class SinWorldData extends SavedData {
     public static SinWorldData load(CompoundTag tag, HolderLookup.Provider registries) {
         var data = new SinWorldData();
         for (var sin : SinType.values()) {
-            for (var id : tag.getList("winners_" + sin.getSerializedName(), Tag.TAG_INT_ARRAY))
-                data.winners.computeIfAbsent(sin, key -> new HashSet<>()).add(NbtUtils.loadUUID(id));
+            for (var id : tag.getList("winners_" + sin.getSerializedName(), Tag.TAG_INT_ARRAY)) {
+                if (id instanceof net.minecraft.nbt.IntArrayTag array && array.size() == 4)
+                    data.winners.computeIfAbsent(sin, key -> new HashSet<>()).add(NbtUtils.loadUUID(id));
+                else com.mojang.logging.LogUtils.getLogger().warn("Skipping invalid {} winner UUID", sin);
+            }
         }
-        if (tag.contains("cleared")) {
-            data.cleared.addAll(SinType.CODEC.listOf().parse(NbtOps.INSTANCE, tag.get("cleared")).getOrThrow());
-            data.cleared.remove(SinType.PRIDE);
+        for (var entry : tag.getList("cleared", Tag.TAG_STRING)) {
+            SinType.parse(entry.getAsString()).ifPresentOrElse(data.cleared::add,
+                    () -> com.mojang.logging.LogUtils.getLogger().warn("Skipping unknown realm {}", entry));
         }
+        data.cleared.remove(SinType.PRIDE);
         data.override = Math.clamp(tag.getInt("tier_override"), 0, MAX_TIER);
-        var pending = tag.getCompound("envy_rewards");
-        for (String id : pending.getAllKeys()) data.pendingEnvy.put(UUID.fromString(id), pending.getInt(id));
-        var greed = tag.getCompound("greed_rewards");
-        for (String id : greed.getAllKeys()) data.pendingGreed.put(UUID.fromString(id), greed.getInt(id));
-        var wrath = tag.getCompound("wrath_rewards");
-        for (String id : wrath.getAllKeys()) data.pendingWrath.put(UUID.fromString(id), wrath.getInt(id));
-        var sloth = tag.getCompound("sloth_rewards");
-        for (String id : sloth.getAllKeys()) data.pendingSloth.put(UUID.fromString(id), sloth.getInt(id));
-        var lust = tag.getCompound("lust_rewards");
-        for (String id : lust.getAllKeys()) if (lust.getInt(id) > 0) data.pendingLust.put(UUID.fromString(id), lust.getInt(id));
-        var pride = tag.getCompound("pride_rewards");
-        for (String id : pride.getAllKeys()) if (pride.getInt(id) > 0) data.pendingPride.put(UUID.fromString(id), pride.getInt(id));
-        var gluttony = tag.getCompound("gluttony_rewards");
-        for (String id : gluttony.getAllKeys()) data.pendingGluttony.put(UUID.fromString(id), gluttony.getInt(id));
+        readRewards(tag.getCompound("envy_rewards"), data.pendingEnvy);
+        readRewards(tag.getCompound("greed_rewards"), data.pendingGreed);
+        readRewards(tag.getCompound("wrath_rewards"), data.pendingWrath);
+        readRewards(tag.getCompound("gluttony_rewards"), data.pendingGluttony);
+        readRewards(tag.getCompound("sloth_rewards"), data.pendingSloth);
+        readRewards(tag.getCompound("lust_rewards"), data.pendingLust);
+        readRewards(tag.getCompound("pride_rewards"), data.pendingPride);
         return data;
+    }
+
+    private static void readRewards(CompoundTag rewards, HashMap<UUID, Integer> target) {
+        for (String key : rewards.getAllKeys()) {
+            int count = rewards.getInt(key);
+            try {
+                UUID id = UUID.fromString(key);
+                if (id.toString().equalsIgnoreCase(key) && count > 0) {
+                    target.put(id, count);
+                    continue;
+                }
+            } catch (IllegalArgumentException ignored) {
+                // An invalid key must not discard the rest of the world's progress.
+            }
+            com.mojang.logging.LogUtils.getLogger().warn("Skipping invalid reward record {}", key);
+        }
     }
 }

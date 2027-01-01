@@ -7,7 +7,7 @@ import javax.imageio.ImageIO;
 
 /** Supersampled, additive software projection of the same triangles as the client. */
 class UltimatePreview {
-    static final String[] IDS={"omniscient_mimicry","cataclysm_incarnate","golden_sovereignty","crimson_theater","eternal_slumber","eclipse_maw","eclipse_throne","blood_cleave","shatter"};
+    static final String[] IDS={"omniscient_mimicry","cataclysm_incarnate","golden_sovereignty","crimson_theater","eternal_slumber","eclipse_maw","eclipse_throne","omniscient_mimicry","eclipse_maw"};
     static final int[] COLORS={0x2ad69f,0xff423d,0xffca42,0xef528a,0x6ec6ff,0xe88530,0xa071e4,0xff423d,0xffca42};
     static final int W=720,H=456;
     record Vertex(double x,double y) {}
@@ -38,16 +38,16 @@ class UltimatePreview {
         g.setPaint(new GradientPaint(0,0,new Color(0x060914),0,H,new Color(0x15212b)));
         g.fillRect(0,0,W,H);g.dispose();
         var cue=VfxTimeline.cue(IDS[i]);
-        scale=i==8?94:i==7?68:49;
-        cx=i==7?293:360;cy=i==8?230:313;
-        if(i<7 && cue.emblem()==VfxTimeline.Emblem.NONE) throw new AssertionError(IDS[i]);
+        scale=i>=7?87:i==6?42:49;
+        cx=360;cy=i>=7?380:i==6?342:313;
+        if(cue.emblem()==VfxTimeline.Emblem.NONE) throw new AssertionError(IDS[i]);
         VfxTimeline.draw((a,b,c,d,inner,outer)->{
             var p=project(a);var q=project(b);var r=project(c);var s=project(d);
             tri(img,p,q,r,inner,outer);tri(img,r,s,p,outer,inner);
-        },cue,cue.ticks()*t,COLORS[i],3,0,.92);
+        },cue,cue.ticks()*t,cue.tint(COLORS[i]),3,0,.92);
         out.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         out.drawImage(img,x,y,W/2,H/2,null);
-        out.setColor(new Color(COLORS[i]));out.drawString(IDS[i],x+12,y+20);
+        out.setColor(new Color(cue.tint(COLORS[i])));out.drawString(IDS[i],x+12,y+20);
     }
     public static void main(String[] args) throws Exception {
         var image=new BufferedImage(1080,684,BufferedImage.TYPE_INT_RGB);
@@ -56,7 +56,7 @@ class UltimatePreview {
             g.setFont(new Font("Monospaced",Font.BOLD,13));
             double t=f/50.;
             for(int i=0;i<7;i++) tile(g,i,t,(i%3)*360,(i/3)*228);
-            tile(g,7,(f%15)/15.,360,456);tile(g,8,(f%13)/13.,720,456);
+            tile(g,7,t,360,456);tile(g,8,t,720,456);
             g.dispose();
             ImageIO.write(image,"png",new File(args[0],String.format("%02d.png",f)));
         }

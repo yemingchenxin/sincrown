@@ -35,6 +35,14 @@ import static com.sincrown.wrath.WrathState.*;
 import static com.sincrown.wrath.WrathCombat.*;
 
 final class WrathDamage {
+    private static final class Active extends DamageSource implements com.sincrown.armor.ArmorEffects.Direct {
+        Active(ServerPlayer p) { super(p.registryAccess().holderOrThrow(FLAME),p); }
+    }
+    static boolean activeHit(ServerPlayer p, LivingEntity target, float amount) {
+        if (!SinDamage.positive(amount) || !SinTargets.canTarget(p,target)) return false;
+        var src = new Active(p);
+        return target instanceof EnderDragon d ? d.hurt(d.head,src,amount) : target.hurt(src,amount);
+    }
     private static final ResourceKey<DamageType> FLAME = ResourceKey.create(Registries.DAMAGE_TYPE, SinCrown.id("wrath_flame"));
     private static final Supplier<AttachmentType<Integer>> VERDICT = SinData.TYPES.register("wrath_verdict",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.intRange(0, 10)).build());
@@ -313,6 +321,7 @@ final class WrathDamage {
         s.primed = 0;
         if (time >= s.nextHit && knows(p, "wrath_awakening")) {
             s.nextHit = time + 80;
+            com.sincrown.armor.ArmorEffects.ignited(p);
             if (e.isAlive()) s.brand(p, e, 1);
             GreedCombat.drop(p, e, new ItemStack(CINDER.get()));
             sparks(e);

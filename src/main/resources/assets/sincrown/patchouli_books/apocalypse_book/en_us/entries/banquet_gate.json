@@ -6,6 +6,11 @@
   "pages": [
     {
       "type": "patchouli:crafting",
+      "text": "No bees? Craft honey blocks from sugar and flowers. Use three for the frames, one for the key and two more in place of honeycomb for the marrow.",
+      "recipe": "sincrown:floral_honey_block"
+    },
+    {
+      "type": "patchouli:crafting",
       "text": "Use ten frames around a vertical 2 by 3 opening. Leave the corners empty.",
       "recipe": "sincrown:banquet_frame"
     },

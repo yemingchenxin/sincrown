@@ -11,12 +11,12 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 import java.io.IOException;
 
-/** Shade the existing sky dome in place. No extra pass, geometry or per-frame texture uploads. */
-final class BanquetSky extends RiftSky {
+/** Shade the existing sky dome in place. The corona breathes behind the carved maw. */
+final class BanquetSky extends MonumentSky {
     private static final ResourceLocation NOISE = SinCrown.id("textures/environment/banquet_maw_noise.png");
     private static ShaderInstance mawShader;
 
-    BanquetSky() { super("banquet_sky"); }
+    BanquetSky() { super("banquet", 90, 38, .60f); }
 
     static void registerShader(RegisterShadersEvent event) {
         try {

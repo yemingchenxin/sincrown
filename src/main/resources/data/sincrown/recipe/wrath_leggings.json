@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "###",
+    "# #",
+    "# #"
+  ],
+  "key": {
+    "#": {
+      "item": "sincrown:ashen_ingot"
+    }
+  },
+  "result": {
+    "id": "sincrown:wrath_leggings"
+  }
+}

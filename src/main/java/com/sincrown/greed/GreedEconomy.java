@@ -171,9 +171,10 @@ final class GreedEconomy {
     }
 
     private static long deposit(ServerPlayer p, ItemStack stack) {
-        long value = GreedVault.value(stack);
+        long price = GreedVault.rewardPrice(stack);
+        int initial = stack.getCount();
         p.getInventory().add(stack);
-        value -= GreedVault.value(stack);
+        long value = price * (initial - stack.getCount());
         if (!stack.isEmpty()) drop(p, p, stack);
         return value;
     }
@@ -204,7 +205,7 @@ final class GreedEconomy {
             if (wave != null) {
                 // Keep the reward and its immediate karma, but fold the nugget into this cast's non-fresh pool.
                 wave.addNuggets(1, false);
-                loot(p, GreedVault.value(new ItemStack(Items.GOLD_NUGGET)), 12);
+                loot(p, GreedVault.rewardPrice(new ItemStack(Items.GOLD_NUGGET)), 12);
             } else give(p, new ItemStack(Items.GOLD_NUGGET));
             heat(p, 2);
         }
@@ -259,8 +260,10 @@ final class GreedEconomy {
     }
 
     static void collected(ServerPlayer p, ItemEntity item, ItemStack stack, int taken) {
-        if (taken <= 0 || !awake(p) && !knows(p, "hoard_vortex") || item.getOwner() != null || GreedVault.price(stack) <= 0) return;
-        loot(p, (long)GreedVault.price(stack) * taken, 12);
+        if (taken <= 0 || !awake(p) && !knows(p, "hoard_vortex") || item.getOwner() != null) return;
+        int price = GreedVault.rewardPrice(stack);
+        if (price <= 0) return;
+        loot(p, (long)price * taken, 12);
         var s = of(p);
         if (!knows(p, "hoard_vortex") || s.vortex == 0 || s.windfall.size() >= 3
                 || stack.getMaxStackSize() < 2 || !stack.getComponentsPatch().isEmpty()) return;

@@ -408,25 +408,8 @@ def sky():
             d.line((x,y-4,x,y+4),color)
             d.line((x-2,y,x+2,y),color)
             d.point((x,y),PINK)
-    # Inverse gnomonic projection onto the actual equirectangular RiftSky dome.
-    v0,v1,u0,u1 = 0,510,560,1488
-    patch = np.s_[v0:v1,u0:u1]
-    lat = (.5-v[v0:v1])*tau/2
-    az = a[:,u0:u1]-tau/2
-    el = .105*tau
-    z = np.sin(lat)*sin(el)+np.cos(lat)*np.cos(az)*cos(el)
-    scale = 775/np.maximum(.01,z)
-    u = 512+np.sin(az)*np.cos(lat)*scale
-    b = 512-(np.sin(lat)*cos(el)-np.cos(lat)*np.cos(az)*sin(el))*scale
-    inside = (z>0)&(u>=0)&(u<1024)&(b>=0)&(b<1024)
-    radius = np.hypot(u-512,b-512)
-    aura = np.exp(-((radius-359)/124)**2)
-    field[patch] += aura[...,None]*[74,7,18]
-    pane = np.asarray(window())[b[inside].astype(int),u[inside].astype(int)]
+    # The entire landmark is drawn separately by MonumentSky.
     radiance = np.array(stars,dtype=np.float32)
-    solid = pane.any(axis=1)
-    radiance[patch][inside] = np.where(solid[:,None],pane*.83,radiance[patch][inside])
-    field[patch][inside] *= np.where(solid[:,None],.15,1.)
     lights = Image.fromarray(radiance.astype('uint8'))
     for radius,gain in ((1.15,.41),(5,.39),(19,.29)):
         field += np.asarray(lights.filter(ImageFilter.GaussianBlur(radius)))*gain

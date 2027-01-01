@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.sincrown.banquet.RotBanquet;
+import com.sincrown.client.vfx.BossFx;
 import com.sincrown.network.SlothFieldPayload;
 import net.minecraft.world.entity.player.Player;
 import com.sincrown.garden.Asmodeus;
@@ -78,6 +79,7 @@ final class SanctumFx {
                         pos.z + d*Math.sin(a), 0, -.035, 0);
             }
         }
+        BossFx.track(e);
         if (e instanceof StarEaterBeelzebub boss) banquet(l, boss, t);
         if (e instanceof Asmodeus boss) GardenBossFx.tick(l, boss);
         if (e instanceof com.sincrown.firmament.Lucifer boss) LuciferFx.tick(l, boss);

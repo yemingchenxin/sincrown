@@ -30,7 +30,7 @@ public record SinData(Optional<SinType> main, Map<SinType, PathProgress> paths,
     public static final Codec<SinData> CODEC = RecordCodecBuilder.create(i -> i.group(
             SinType.CODEC.optionalFieldOf("main").forGetter(SinData::main),
             Codec.unboundedMap(SinType.CODEC, PathProgress.CODEC).fieldOf("paths").forGetter(SinData::paths),
-            SinType.CODEC.listOf().fieldOf("marks").forGetter(SinData::marks),
+            SinType.CODEC.listOf().optionalFieldOf("marks").xmap(value -> value.orElseGet(List::of), Optional::of).forGetter(SinData::marks),
             Codec.BOOL.optionalFieldOf("guide_issued", false).forGetter(SinData::guideIssued),
             Codec.BOOL.optionalFieldOf("envy_cleared", false).forGetter(SinData::envyCleared),
             Codec.BOOL.optionalFieldOf("greed_cleared", false).forGetter(SinData::greedCleared),

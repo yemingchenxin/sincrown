@@ -135,6 +135,7 @@ final class EnvyEssence {
                 trigger != Trigger.PASSIVE && EnvyCombat.knows(p, "envy_awakening"));
         if (trigger != Trigger.PASSIVE) s.alliedCrownUntil = 0;
         s.essence = loan;
+        com.sincrown.armor.ArmorEffects.stolen(p, victim);
         ProcFeed.emit(p, "essence", (float)loan.attack, loan.life);
         com.sincrown.sin.CombatHud.hit(p, victim, "steal", (float)loan.attack, 0x2AD69F);
         for (var stat : GreedStat.values()) stat.mirror(p, loan.greed[stat.ordinal()], false);

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "# #",
+    "# #"
+  ],
+  "key": {
+    "#": {
+      "item": "sincrown:warden_ingot"
+    }
+  },
+  "result": {
+    "id": "sincrown:greed_boots"
+  }
+}

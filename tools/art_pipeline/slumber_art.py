@@ -343,21 +343,8 @@ def sky():
         for i,(u,b) in enumerate(path):
             star(d,u,b,BLUE if i%2 else DREAM)
             if i==1: d.ellipse((u-6,b-6,u+6,b+6),outline=STEEL)
-    # Inverse gnomonic projection prevents a flattened dial when seen in RiftSky.
-    lat = (.5-v)*tau/2
-    el = .104*tau
-    z = np.sin(lat)*sin(el)-np.cos(lat)*np.cos(a)*cos(el)
-    scale = 450/np.maximum(.01,z)
-    u = 256-np.sin(a)*np.cos(lat)*scale
-    b = 256-(np.sin(lat)*cos(el)+np.cos(lat)*np.cos(a)*sin(el))*scale
-    inside = (z>0)&(u>=0)&(u<512)&(b>=0)&(b<512)
-    radius = np.hypot(u-256,b-256)
-    shade = (z>0)*np.clip((233-radius)/55,0,1)
-    radiance = np.asarray(stars)*(1-.9*shade[...,None])
-    clock = np.asarray(dial())[b[inside].astype(int),u[inside].astype(int)]
-    radiance[inside] = np.maximum(radiance[inside],clock*.72)
-    field *= 1-.6*shade[...,None]
-    field += (np.exp(-((radius-200)/36)**2)*(z>0))[...,None]*[12,24,41]
+    # The entire landmark is drawn separately by MonumentSky.
+    radiance = np.array(stars,dtype=np.float32)
     sources = Image.fromarray(radiance.astype('uint8'))
     for blur,gain in ((1.2,.96),(5,1.05),(16,.71)):
         field += np.asarray(sources.filter(ImageFilter.GaussianBlur(blur)))*gain

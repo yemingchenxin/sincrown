@@ -13,6 +13,20 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
     exclusiveContent {
+        forRepository {
+            ivy {
+                url = uri(providers.gradleProperty('epicFightRepository').getOrElse('https://cdn.modrinth.com/data/vu3NZ5Ma/versions/1iMaJrgO/'))
+                patternLayout { artifact '[module]-[revision]-mc1.21.1-neoforge.[ext]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeModule 'yesman.epicfight', 'epic-fight' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = uri(providers.gradleProperty('lowDragRepository').getOrElse('https://maven.firstdark.dev/snapshots')) } }
+        filter { includeGroup 'com.lowdragmc.photon'; includeGroup 'com.lowdragmc.ldlib2' }
+    }
+    exclusiveContent {
         forRepository { maven { url = 'https://maven.theillusivec4.top/' } }
         filter { includeGroup 'top.theillusivec4.curios' }
     }
@@ -34,6 +48,11 @@ sourceSets {
     }
 }
 configurations.gameTestImplementation.extendsFrom(configurations.implementation)
+// Match the dedicated pack: the VFX and editor libraries belong on the client only.
+configurations.gameTestRuntimeClasspath {
+    exclude group: 'com.lowdragmc.photon'
+    exclude group: 'com.lowdragmc.ldlib2'
+}
 
 neoForge {
     version = neo_version
@@ -115,7 +134,7 @@ tasks.named('runGameTestServer') {
 }
 check.dependsOn gameTestClasses, 'verifyAssets'
 
-// Only the three standalone runtime mods belong in the test distribution.
+// Only the standalone runtime mods belong in the test distribution.
 configurations {
     requiredMods {
         canBeConsumed = false
@@ -124,9 +143,12 @@ configurations {
     implementation.extendsFrom(requiredMods)
 }
 dependencies {
+    requiredMods "yesman.epicfight:epic-fight:${epicfight_version}"
     requiredMods "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     requiredMods "software.bernie.geckolib:geckolib-neoforge-1.21.1:${geckolib_version}"
     requiredMods "vazkii.patchouli:Patchouli:${patchouli_version}"
+    requiredMods("com.lowdragmc.ldlib2:ldlib2-neoforge-1.21.1:${ldlib2_version}:all") { transitive = false }
+    requiredMods("com.lowdragmc.photon:photon-neoforge-1.21.1:${photon_version}:all") { transitive = false }
 }
 
 // On GitHub, reuse the exact release asset instead of rebuilding it.
@@ -134,7 +156,8 @@ def publishedJar = providers.gradleProperty('publishedJar').orNull
 def testJars = files(publishedJar ? file(publishedJar) : tasks.named('jar').flatMap { it.archiveFile },
                      configurations.requiredMods)
 def modVersions = [sincrown: mod_version, curios: curios_version,
-                   geckolib: geckolib_version, patchouli: patchouli_version]
+                   geckolib: geckolib_version, patchouli: patchouli_version,
+                   epicfight: epicfight_version, photon: photon_version, ldlib2: ldlib2_version]
 def checksums = layout.buildDirectory.file('test-release/SHA256SUMS.txt')
 tasks.register('verifyTestMods') {
     inputs.files(testJars)

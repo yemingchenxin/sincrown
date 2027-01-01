@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "sincrown:envy_helmet",
+    "sincrown:wrath_helmet",
+    "sincrown:greed_helmet",
+    "sincrown:lust_helmet",
+    "sincrown:sloth_helmet",
+    "sincrown:gluttony_helmet",
+    "sincrown:pride_helmet"
+  ]
+}

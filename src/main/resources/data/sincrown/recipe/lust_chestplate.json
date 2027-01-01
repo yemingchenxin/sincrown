@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "# #",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "sincrown:porcelain_silk"
+    }
+  },
+  "result": {
+    "id": "sincrown:lust_chestplate"
+  }
+}

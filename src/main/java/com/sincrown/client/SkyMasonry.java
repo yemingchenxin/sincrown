@@ -14,8 +14,7 @@ import java.nio.ByteBuffer;
 /** Static, camera-centred reliefs baked by tools/art_pipeline/sky_masonry.py. */
 enum SkyMasonry {
     FISSURE(0, 90 - Math.toDegrees(.32), -.00045),
-    BLADE(0, 90 - Math.toDegrees(.32), 0),
-    TREASURY(-90, Math.toDegrees(Math.atan2(528,960)), 0);
+    BLADE(0, 90 - Math.toDegrees(.32), 0);
 
     private final float yaw, pitch;
     private final double speed;
@@ -37,7 +36,7 @@ enum SkyMasonry {
         if (buffer == null) return;
         double time = ticks + (double)partial;
         // Only move along the sightline: the baked face order remains valid.
-        float drift = this == TREASURY ? 0 : (float)Math.sin(time * (this == BLADE ? .012 : .006)) * .55f;
+        float drift = (float)Math.sin(time * (this == BLADE ? .012 : .006)) * .55f;
         pose.set(RenderSystem.getModelViewMatrix()).mul(view).rotateY(yaw).rotateX(pitch)
                 .rotateZ((float)(time * speed % Math.TAU)).translate(0, 0, drift).scale(.16f);
         RenderSystem.disableCull();

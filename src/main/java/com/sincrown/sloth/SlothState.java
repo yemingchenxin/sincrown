@@ -50,6 +50,7 @@ public final class SlothState {
     static boolean awake(ServerPlayer p) { return p.getData(SinData.PLAYER).hasSkill(SLOTH, "sloth_awakening"); }
     static float passive(ServerPlayer p, String id) { return p.getData(SinData.PLAYER).passive(SLOTH, id); }
     public static float charge(ServerPlayer p) { return of(p).charge; }
+    public static boolean holding(ServerPlayer p) { return p.hasData(STATE) && of(p).hold != null; }
     public static boolean stance(ServerPlayer p) { return of(p).stance; }
     public static boolean ultimate(ServerPlayer p) { return of(p).ultimateUntil > now(p); }
     public static float shield(ServerPlayer p) { return of(p).shieldUntil > now(p) ? of(p).shield : 0; }
@@ -134,7 +135,8 @@ public final class SlothState {
         }
         if (fast && !exempt(p)) charge = Math.max(0, charge - .8f * loss(p));
         else if (time >= quiet && charge < 100) {
-            float rate = (still > 0 ? 12 : 6) + (cloudUntil > time ? 3 : 0);
+            boolean steady = !fast && !ultimate(p) && p.onGround() && com.sincrown.armor.ArmorEffects.steady(p);
+            float rate = (still > 0 || steady ? 12 : 6) + (cloudUntil > time ? 3 : 0);
             charge = Math.min(100, charge + rate / 20 * (SlothItems.relic(p) ? 1.2f : 1) * (ultimate(p) ? 2.5f : 1));
         }
     }

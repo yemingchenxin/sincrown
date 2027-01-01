@@ -7,6 +7,7 @@ import com.sincrown.sin.KarmaScaling;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.Optional;
 
 /** Unlocks retain their purchase price, even if a data pack later changes the cost. */
 public record PathProgress(int karma, int points, int earned, Map<String, Integer> unlocked,
@@ -17,9 +18,12 @@ public record PathProgress(int karma, int points, int earned, Map<String, Intege
             NON_NEGATIVE.fieldOf("karma").forGetter(PathProgress::karma),
             NON_NEGATIVE.fieldOf("points").forGetter(PathProgress::points),
             NON_NEGATIVE.fieldOf("earned").forGetter(PathProgress::earned),
-            Codec.unboundedMap(Codec.STRING, NON_NEGATIVE).fieldOf("unlocked").forGetter(PathProgress::unlocked),
-            Codec.unboundedMap(Codec.STRING, Codec.LONG).fieldOf("cooldowns").forGetter(PathProgress::cooldowns),
-            Codec.unboundedMap(Codec.STRING, Codec.STRING).fieldOf("active_slots").forGetter(PathProgress::activeSlots)
+            Codec.unboundedMap(Codec.STRING, NON_NEGATIVE).optionalFieldOf("unlocked")
+                    .xmap(value -> value.orElseGet(Map::of), Optional::of).forGetter(PathProgress::unlocked),
+            Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("cooldowns")
+                    .xmap(value -> value.orElseGet(Map::of), Optional::of).forGetter(PathProgress::cooldowns),
+            Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("active_slots")
+                    .xmap(value -> value.orElseGet(Map::of), Optional::of).forGetter(PathProgress::activeSlots)
     ).apply(i, PathProgress::new));
 
     public PathProgress {

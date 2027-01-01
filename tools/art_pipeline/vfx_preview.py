@@ -13,7 +13,7 @@ def build():
     source = ROOT / 'src/main/java/com/sincrown/client/vfx/VfxTimeline.java'
     (ROOT / 'tools/previews').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as classes:
-        subprocess.run([compiler, '--release', '21', '-d', classes, source, source.with_name('Apotheosis.java'), source.with_name('PathArt.java'),
+        subprocess.run([compiler, '--release', '21', '-d', classes, source, source.with_name('Apotheosis.java'), source.with_name('PathArt.java'), source.with_name('BossArt.java'),
                         Path(__file__).with_name('VfxPreview.java'), Path(__file__).with_name('UltimatePreview.java')], check=True)
         subprocess.run([compiler.with_name('java' + compiler.suffix), '-Djava.awt.headless=true',
                         '-cp', classes, 'VfxPreview'], cwd=ROOT, check=True)

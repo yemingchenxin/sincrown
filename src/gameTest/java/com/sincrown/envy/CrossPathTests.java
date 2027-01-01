@@ -79,7 +79,7 @@ public final class CrossPathTests {
             var menu = new GreedVaultMenu(31,greed.getInventory());
             greed.containerMenu = menu;
             for (int i=0;i<5;i++) t.assertTrue(menu.clickMenuButton(greed,i*2+1),"funded row "+i);
-            t.assertTrue(greed.getData(SinData.PLAYER).paths().get(GREED).karma()==1460,"30 first-time milestones");
+            t.assertTrue(greed.getData(SinData.PLAYER).paths().get(GREED).karma()==1100+Math.round(360*SinCrownConfig.KARMA.get()),"30 first-time milestones");
             SinEngine.karma(greed,GREED,1100,false);
             greed.containerMenu = greed.inventoryMenu;
         }
@@ -341,6 +341,14 @@ public final class CrossPathTests {
             var e = pair.envy;
             var g = pair.greed;
             var boss = pair.spawn(MirrorMob.FACELESS.get());
+            var oldKARMA = SinCrownConfig.KARMA.get();
+            var oldBOSS_HEALTH = SinCrownConfig.BOSS_HEALTH.get();
+            var oldBOSS_DAMAGE = SinCrownConfig.BOSS_DAMAGE.get();
+            var oldBOSS_CAP = SinCrownConfig.BOSS_CAP.get();
+            var oldGREED_WEALTH = SinCrownConfig.GREED_WEALTH.get();
+            var oldRESONANCE_DAMAGE = SinCrownConfig.RESONANCE_DAMAGE.get();
+            var oldENVY_ESSENCE = SinCrownConfig.ENVY_ESSENCE.get();
+            var oldWRATH_POWER = SinCrownConfig.WRATH_POWER.get();
             try {
                 SinCrownConfig.KARMA.set(2.0);
                 SinCrownConfig.BOSS_HEALTH.set(10.0);
@@ -365,14 +373,14 @@ public final class CrossPathTests {
                 g.setHealth(4);
                 t.assertTrue(near(com.sincrown.wrath.WrathEcho.sample(g).attack(), .75 * KarmaScaling.primary(g, WRATH) * .5 * .5),"wrath scale: "+com.sincrown.wrath.WrathEcho.sample(g).attack());
             } finally {
-                SinCrownConfig.KARMA.set(1.0);
-                SinCrownConfig.BOSS_HEALTH.set(1.0);
-                SinCrownConfig.BOSS_DAMAGE.set(1.0);
-                SinCrownConfig.BOSS_CAP.set(4096);
-                SinCrownConfig.GREED_WEALTH.set(1.0);
-                SinCrownConfig.RESONANCE_DAMAGE.set(1.0);
-                SinCrownConfig.ENVY_ESSENCE.set(1.0);
-                SinCrownConfig.WRATH_POWER.set(1.0);
+                SinCrownConfig.KARMA.set(oldKARMA);
+                SinCrownConfig.BOSS_HEALTH.set(oldBOSS_HEALTH);
+                SinCrownConfig.BOSS_DAMAGE.set(oldBOSS_DAMAGE);
+                SinCrownConfig.BOSS_CAP.set(oldBOSS_CAP);
+                SinCrownConfig.GREED_WEALTH.set(oldGREED_WEALTH);
+                SinCrownConfig.RESONANCE_DAMAGE.set(oldRESONANCE_DAMAGE);
+                SinCrownConfig.ENVY_ESSENCE.set(oldENVY_ESSENCE);
+                SinCrownConfig.WRATH_POWER.set(oldWRATH_POWER);
             }
         }
         t.succeed();

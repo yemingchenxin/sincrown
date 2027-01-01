@@ -1,5 +1,6 @@
 package com.sincrown.banquet;
 
+import com.sincrown.test.BossFixture;
 import net.minecraft.world.Difficulty;
 
 import static com.sincrown.banquet.StarEaterBeelzebub.Action.*;
@@ -65,7 +66,8 @@ public final class BeelzebubTests {
             world=SinWorldData.get(level.getServer());
             tier=world.tier();
             world.setTier(difficulty);
-            altar=t.absolutePos(new BlockPos(1,24,1));
+            // Keep nearby GameTest players out of the boss participation radius.
+            altar=t.absolutePos(new BlockPos(1,185,1));
             for (int i=0;i<count;i++) {
                 var player=new Raider(level,i);
                 player.setNoGravity(true);
@@ -98,7 +100,7 @@ public final class BeelzebubTests {
         float shadow(Raider who,float damage) {
             float hp=boss.getHealth();
             boss.invulnerableTime=0;
-            EnvyCombat.shadow(who,boss,damage);
+            EnvyCombat.shadow(who,boss,BossFixture.shadowInput(damage));
             return hp-boss.getHealth();
         }
         List<BanquetLink> links() {
@@ -152,7 +154,7 @@ public final class BeelzebubTests {
         int[] solo = {280,380,510,670,860,1080,1320};
         for (int n=1;n<=4;n++) for (int tier=1;tier<=SinWorldData.MAX_TIER;tier++) try (var a=new Arena(t,n,tier)) {
             double hp=solo[tier-1]*(1+.5*(n-1));
-            t.assertTrue(near(a.boss.getMaxHealth(), Math.min(4096,hp)) && a.boss.getHealth()==a.boss.getMaxHealth(),
+            t.assertTrue(near(a.boss.getMaxHealth(), BossFixture.health(hp)) && a.boss.getHealth()==a.boss.getMaxHealth(),
                     "party/tier "+n+"/"+tier+" hp "+a.boss.getMaxHealth());
         }
         t.succeed();
@@ -161,10 +163,10 @@ public final class BeelzebubTests {
     @GameTest(template="bastion/mobs/empty",batch="beelzebub_party")
     public static void partyAndPause(GameTestHelper t) {
         try (var a=new Arena(t,2,1)) {
-            a.shadow(a.p,42);
+            a.shadow(a.p,a.boss.getMaxHealth() * .1f);
             a.party.getLast().creative=true;
             a.tick(1);
-            t.assertTrue(near(a.boss.getHealth(),252) && near(a.boss.getMaxHealth(),280),"party ratio");
+            t.assertTrue(near(a.boss.getHealth(),BossFixture.health(280)*.9) && near(a.boss.getMaxHealth(),BossFixture.health(280)),"party ratio");
             a.until(VACUUM_FEAST,140);
             var morsel=a.links().getFirst();
             double distance=morsel.distanceToSqr(a.boss);
@@ -184,7 +186,7 @@ public final class BeelzebubTests {
     @GameTest(template="bastion/mobs/empty",batch="beelzebub_altar")
     public static void commitOffering(GameTestHelper t) {
         var level=t.getLevel();
-        var pos=t.absolutePos(new BlockPos(1,24,1));
+        var pos=t.absolutePos(new BlockPos(1,185,1));
         var p=new Raider(level,0);
         p.setPos(pos.east(4).getBottomCenter());
         var main=new ItemStack(RotBanquet.SEAL.get(),2);

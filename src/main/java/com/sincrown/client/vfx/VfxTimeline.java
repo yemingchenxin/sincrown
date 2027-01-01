@@ -7,6 +7,18 @@ public final class VfxTimeline {
     public enum Shape { BEAM, RETURN, CUT, VORTEX, WAVE, CROWN, STEP, IMPACT, SEAL, PROJECTION }
     public enum Emblem { NONE, MIRROR, MAW, SUN, ROSE, ORBIT, RUPTURE, WINGS }
     public record Cue(Shape shape, int ticks, double radius, Emblem emblem, String action) {
+        public int tint(int fallback) {
+            return switch(emblem) {
+                case ORBIT -> 0xab82ff;
+                case WINGS -> 0xfff8df;
+                case MIRROR -> 0x2ad69f;
+                case ROSE -> 0xff528f;
+                case MAW -> 0xff8229;
+                case SUN -> 0xffca42;
+                case RUPTURE -> 0xff423d;
+                default -> fallback;
+            };
+        }
         Cue(Shape shape, int ticks, double radius) { this(shape,ticks,radius,Emblem.NONE,""); }
         Cue(Emblem emblem) { this(Shape.CROWN,40,5,emblem,""); }
     }
@@ -171,6 +183,7 @@ public final class VfxTimeline {
     private static void beam(Mesh mesh, int n, int color, double fade, double t, double length, boolean back, int q) {
         if (length<.05) return;
         double head=back ? 1-t : t;
+        if(q>=2) PathArt.mirrorPulse(mesh,length,t,back,color,q,fade);
         for (int strand=0;strand<q+1;strand++) {
             Point prev=null, left=null, right=null;
             for (int i=0;i<=n;i++) {

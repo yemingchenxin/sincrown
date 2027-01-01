@@ -217,6 +217,7 @@ final class EnvyBenefits {
         if (taken > 0) {
             victim.setAbsorptionAmount(victim.getAbsorptionAmount() - taken);
             shield(p, taken);
+            com.sincrown.armor.ArmorEffects.stolen(p, victim);
             if (authority && GreedState.knows(p, "greed_awakening")) {
                 GreedState.shield(p, taken);
                 SinResonanceManager.proc(p, victim, SinType.ENVY);
